@@ -40,6 +40,10 @@ alive "openbox" || {
 }
 
 alive "chrome-novnc" || alive "remote-debugging-port=9222" || {
+  # A container restart leaves a stale SingletonLock pointing at the OLD hostname,
+  # which makes Chromium refuse to start ("profile appears to be in use by another
+  # computer"). Safe to clear because no live chromium owns it here.
+  rm -f /workspace/.novnc-profile/Singleton*
   setsid chromium --no-sandbox --disable-gpu --start-maximized --no-first-run \
     --remote-debugging-port=9222 --remote-allow-origins=* \
     --user-data-dir=/workspace/.novnc-profile --window-size=1920,1080 \
