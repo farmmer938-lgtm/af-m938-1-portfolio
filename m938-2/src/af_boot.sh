@@ -20,4 +20,10 @@ bash "$HERE/restore_novnc.sh"
 python3 -c "import websocket" 2>/dev/null || pip install -q websocket-client
 setsid nohup bash "$BRAIN/af_supervisor_loop.sh" >/dev/null 2>&1 &
 
-echo "AF booted: noVNC :12001 + supervisor (workers under it)"
+# 3. AF Live View :12000 — the browser-only UI. Started here too, not only by the
+#    supervisor, so one boot command brings back every UI K opens.
+python3 -c "import websocket" 2>/dev/null || pip install -q websocket-client
+pgrep -f "live_view.py --port" >/dev/null || setsid nohup bash "$HERE/live_view_loop.sh" >/dev/null 2>&1 &
+sleep 2
+
+echo "AF booted: noVNC :12001 + Live View :12000 + supervisor (workers under it)"
