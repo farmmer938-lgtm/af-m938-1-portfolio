@@ -20,6 +20,15 @@ is_running() { pgrep -f "$1" >/dev/null 2>&1; }
 #    restart, but a full rebuild wipes it; in that case re-provision from GitHub
 #    so this script never depends on a hand-placed copy.
 if [ ! -f "$SRC/af_up.sh" ]; then
+  # A git clone of the portfolio keeps the services under m938-2/src. Re-cloning on top of it
+  # would leave two copies, and the flat copy is what every path below expects, so point SRC at
+  # the checkout instead of fetching a second tree.
+  if [ -f "$SRC/m938-2/src/af_up.sh" ]; then
+    SRC="$SRC/m938-2/src"
+    log "afsrc is a portfolio checkout -> using $SRC"
+  fi
+fi
+if [ ! -f "$SRC/af_up.sh" ]; then
   log "afsrc missing -> provisioning from GitHub"
   mkdir -p "$SRC"
   tmp="$(mktemp -d)"
@@ -46,8 +55,6 @@ is_running "doink_watchdog_loop.sh"    || rm -f /workspace/.doink-watchdog.pid
 is_running "lazada_autopilot_loop.sh"  || rm -f /workspace/.lazada-autopilot-loop.pid
 is_running "novnc_watchdog.sh"         || rm -f /workspace/.novnc-watchdog.pid
 is_running "af_liveview_watchdog.sh"   || true
-is_running "af_demand_loop.py"         || rm -f /workspace/.af-demand-loop.pid
-is_running "af_x_loop.py"              || rm -f /workspace/.af-x-loop.pid
 is_running "session_health_loop.sh"    || rm -f /workspace/.session-health-loop.pid
 is_running "af_supervisor.py"          || rm -f /workspace/.af-supervisor.pid
 
@@ -174,7 +181,13 @@ fi
 
 # 7. Report.
 up=0
-for s in "node server.mjs" "afcashier_loop.sh" "mail_watchdog_loop.sh" "doink_watchdog_loop.sh" "af_liveview_watchdog.sh" "af_supervisor_loop.sh" "af_demand_loop.py" "af_x_loop.py" "session_health_loop.sh"; do
+# The tally must list only what this script starts. af_demand_loop.py was retired when the
+# cashier took over /demand.json, and af_x_loop.py is retired for good (K 2026-11-23: X suspended
+# the account for automation). Counting scripts that no longer exist reported a false "STILL DOWN"
+# on every restart, which is how a real failure hides.
+EXPECTED=("node server.mjs" "afcashier_loop.sh" "mail_watchdog_loop.sh" "doink_watchdog_loop.sh"
+          "af_liveview_watchdog.sh" "af_supervisor_loop.sh" "session_health_loop.sh")
+for s in "${EXPECTED[@]}"; do
   is_running "$s" && up=$((up+1)) || log "STILL DOWN: $s"
 done
-log "af-up done: $up/9 services running"
+log "af-up done: $up/${#EXPECTED[@]} services running"
