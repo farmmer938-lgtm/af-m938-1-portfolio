@@ -1,0 +1,50 @@
+name: AF Trade Watch (public repo = free minutes)
+
+# 2026-12-11: the account's private-repo Actions minutes ran out, and a dispatched job in the
+# private brain now ends in ~2 s with zero steps (run 48777511443). Public repos keep free
+# standard runners, so the 24/7 watch moved here.
+#
+# One owner: the check is tools/af_trade_watch.py in farmmer938-lgtm/AX_MASTER_BRAIN. The pod
+# mirrors that file verbatim to watch/af_trade_watch.py and its heartbeat to
+# watch/heartbeat.json (tools/af_public_beacon.py). Do not edit the copies by hand.
+#
+# The mirror's age IS the dead-man switch: a dead pod stops refreshing the heartbeat and the
+# check reports CRITICAL at 90 minutes.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: af-trade-watch-public
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the book
+        id: check
+        run: |
+          set +e
+          python3 watch/af_trade_watch.py --heartbeat watch/heartbeat.json --out-dir out
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Keep the verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verdict
+          path: out/
+          if-no-files-found: ignore
+      - name: Fail on CRITICAL
+        if: steps.check.outputs.code == '1'
+        run: exit 1
