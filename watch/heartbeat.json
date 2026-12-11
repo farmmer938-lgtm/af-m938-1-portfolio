@@ -1,6 +1,6 @@
 {
- "at": "2026-12-11T13:18:12Z",
- "epoch": 1796995092,
+ "at": "2026-12-11T14:33:41Z",
+ "epoch": 1796999621,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -11,7 +11,7 @@
  "positions": [],
  "positions_value_usdc": 0.0,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1451.285,
+ "eth_price_usd": 1438.14,
  "value_usdc": 5.2315,
  "open_cow_orders": {
   "ok": true,
@@ -29,13 +29,12 @@
   "key_file_present": true
  },
  "pnl": {
-  "realized_usdc": -10.387603,
+  "realized_usdc": 0.830238,
   "open_usdc": 0,
-  "net_usdc": -10.387603,
-  "closed_trades": 4,
+  "net_usdc": 0.830238,
+  "closed_trades": 2,
   "exit_reasons": {
-   "stop_loss": 3,
-   "trend_break": 1
+   "take_profit": 2
   }
  },
  "hwm_usdc": 5.2315,
