@@ -132,6 +132,8 @@ def evaluate(hb: dict | None, err: str, now: float | None = None) -> dict:
 
 def notify(verdict: dict) -> str:
     """Free, keyless push via ntfy.sh. Best-effort; never blocks the verdict."""
+    if os.environ.get("AF_NTFY_DISABLE") == "1":
+        return "notify disabled (AF_NTFY_DISABLE=1)"
     if verdict["verdict"] == "OK":
         return "no alert (OK)"
     lines = [f"AF trade {verdict['verdict']}: " +
