@@ -1,6 +1,6 @@
 {
- "at": "2026-12-11T14:33:41Z",
- "epoch": 1796999621,
+ "at": "2026-12-11T14:50:07Z",
+ "epoch": 1797000607,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -11,7 +11,7 @@
  "positions": [],
  "positions_value_usdc": 0.0,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1438.14,
+ "eth_price_usd": 1420.215,
  "value_usdc": 5.2315,
  "open_cow_orders": {
   "ok": true,
@@ -24,7 +24,7 @@
  },
  "autopilot": {
   "pidfile": "/workspace/.af-portfolio.pid",
-  "pid": 2275,
+  "pid": 12641,
   "alive": true,
   "key_file_present": true
  },
