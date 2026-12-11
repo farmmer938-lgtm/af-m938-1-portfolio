@@ -10,7 +10,7 @@ name: AF Trade Watch (public repo = free minutes)
 #
 # The mirror's age IS the dead-man switch: a dead pod stops refreshing the heartbeat and the
 # check reports CRITICAL at 90 minutes. The cron is unreliable (GitHub drops most fires), so
-# each run chains the next one with a 14-minute sleep; concurrency keeps the chain serial.
+# each run chains the next one after a 14-minute wait; concurrency keeps the chain serial.
 
 on:
   schedule:
@@ -49,9 +49,10 @@ jobs:
           if-no-files-found: ignore
       - name: Chain the next run
         if: always()
+        timeout-minutes: 20
         run: |
           sleep 840
-          curl -sS -X POST \
+          curl -sS --max-time 30 --connect-timeout 10 --retry 2 --retry-delay 5 -X POST \
             -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/${{ github.repository }}/actions/workflows/af-trade-watch.yml/dispatches \
