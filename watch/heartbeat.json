@@ -1,6 +1,6 @@
 {
- "at": "2026-12-14T03:47:19Z",
- "epoch": 1797220039,
+ "at": "2026-12-14T04:11:26Z",
+ "epoch": 1797221486,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -11,7 +11,7 @@
  "positions": [],
  "positions_value_usdc": 0.0,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1472.05,
+ "eth_price_usd": 1471.015,
  "value_usdc": 5.2315,
  "open_cow_orders": {
   "ok": true,
