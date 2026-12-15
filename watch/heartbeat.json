@@ -1,42 +1,48 @@
 {
- "at": "2026-12-14T04:11:26Z",
- "epoch": 1797221486,
+ "at": "2026-12-15T11:24:01Z",
+ "epoch": 1797333841,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
-  "usdc": 5.231534,
+  "usdc": 0.004451,
   "weth": 0.0,
   "eth": 0.0
  },
- "positions": [],
- "positions_value_usdc": 0.0,
+ "positions": [
+  {
+   "token": "cbZEC",
+   "units": 0.00824028,
+   "value_usdc": 5.1463
+  }
+ ],
+ "positions_value_usdc": 5.1463,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1471.015,
- "value_usdc": 5.2315,
+ "eth_price_usd": 1382.575,
+ "value_usdc": 5.1507,
  "open_cow_orders": {
   "ok": true,
   "pending": [],
   "count": 0
  },
  "allowances": {
-  "USDC": 4478,
+  "USDC": 4417,
   "WETH": 0
  },
  "autopilot": {
   "pidfile": "/workspace/.af-portfolio.pid",
-  "pid": 3318,
+  "pid": 6150,
   "alive": true,
   "key_file_present": true
  },
  "pnl": {
   "realized_usdc": 0.830238,
-  "open_usdc": 0,
-  "net_usdc": 0.830238,
+  "open_usdc": -0.080794,
+  "net_usdc": 0.749444,
   "closed_trades": 2,
   "exit_reasons": {
    "take_profit": 2
   }
  },
  "hwm_usdc": 5.2315,
- "drawdown_pct": 0.0
+ "drawdown_pct": -1.54
 }
