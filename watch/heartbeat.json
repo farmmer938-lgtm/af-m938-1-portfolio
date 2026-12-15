@@ -1,6 +1,6 @@
 {
- "at": "2026-12-15T13:44:55Z",
- "epoch": 1797342295,
+ "at": "2026-12-15T14:08:49Z",
+ "epoch": 1797343729,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -12,13 +12,13 @@
   {
    "token": "cbZEC",
    "units": 0.00824028,
-   "value_usdc": 5.1687
+   "value_usdc": 5.1646
   }
  ],
- "positions_value_usdc": 5.1687,
+ "positions_value_usdc": 5.1646,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1397.83,
- "value_usdc": 5.1732,
+ "eth_price_usd": 1395.38,
+ "value_usdc": 5.169,
  "open_cow_orders": {
   "ok": true,
   "pending": [],
@@ -36,13 +36,13 @@
  },
  "pnl": {
   "realized_usdc": 0.830238,
-  "open_usdc": -0.058911,
-  "net_usdc": 0.771327,
+  "open_usdc": -0.062518,
+  "net_usdc": 0.76772,
   "closed_trades": 2,
   "exit_reasons": {
    "take_profit": 2
   }
  },
  "hwm_usdc": 5.2602,
- "drawdown_pct": -1.65
+ "drawdown_pct": -1.73
 }
