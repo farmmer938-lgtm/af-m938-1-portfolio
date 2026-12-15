@@ -1,29 +1,22 @@
 {
- "at": "2026-12-15T15:18:34Z",
- "epoch": 1797347914,
+ "at": "2026-12-15T15:41:48Z",
+ "epoch": 1797349308,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
-  "usdc": 0.004451,
+  "usdc": 4.932814,
   "weth": 0.0,
   "eth": 0.0
  },
  "positions": [],
  "positions_value_usdc": 0.0,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1375.06,
- "value_usdc": 0.0045,
+ "eth_price_usd": 1380.375,
+ "value_usdc": 4.9328,
  "open_cow_orders": {
   "ok": true,
-  "pending": [
-   {
-    "uid": "0x5d2e6839fc8720ee",
-    "status": "open",
-    "validTo": 1797349712,
-    "sellToken": "0xb2000000"
-   }
-  ],
-  "count": 1
+  "pending": [],
+  "count": 0
  },
  "allowances": {
   "USDC": 4417,
@@ -46,5 +39,5 @@
   }
  },
  "hwm_usdc": 5.2602,
- "drawdown_pct": -99.92
+ "drawdown_pct": -6.22
 }
