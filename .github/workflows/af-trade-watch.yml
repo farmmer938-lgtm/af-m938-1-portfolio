@@ -47,6 +47,38 @@ jobs:
           name: verdict
           path: out/
           if-no-files-found: ignore
+      - name: Hunt if the beat is overdue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, time, urllib.request
+          hb = json.load(open("watch/heartbeat.json"))
+          late_min = (time.time() - float(hb.get("next_expected_epoch") or 0)) / 60
+          print(f"next beat was due {late_min:.0f} min ago")
+          if late_min < 20:
+              raise SystemExit(0)
+          repo, tok = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
+          hdr = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+          base = f"https://api.github.com/repos/{repo}/actions/workflows/af-trade-hunt.yml"
+          runs = json.load(urllib.request.urlopen(
+              urllib.request.Request(base + "/runs?per_page=1", headers=hdr), timeout=30))
+          if runs.get("workflow_runs"):
+              t = datetime.datetime.strptime(runs["workflow_runs"][0]["created_at"],
+                                             "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+              age = (datetime.datetime.now(datetime.timezone.utc) - t).total_seconds() / 60
+              print(f"last hunt started {age:.0f} min ago")
+              if age < 25:
+                  print("a hunt just ran or is running — not dispatching")
+                  raise SystemExit(0)
+          if os.environ.get("AF_DRY"):
+              print("AF_DRY: would dispatch af-trade-hunt.yml")
+              raise SystemExit(0)
+          urllib.request.urlopen(urllib.request.Request(
+              base + "/dispatches", data=json.dumps({"ref": "main"}).encode(),
+              method="POST", headers=hdr), timeout=30)
+          print("dispatched af-trade-hunt.yml")
+          PY
       - name: Chain the next run
         if: always()
         timeout-minutes: 20
