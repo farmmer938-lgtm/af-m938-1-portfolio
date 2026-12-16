@@ -1,0 +1,101 @@
+name: AF Trade Hunt (public repo = free minutes)
+
+# 2026-12-16: the pod autopilot died with its pod (heartbeat 23 h stale, pidfile orphaned) and the
+# private brain's Actions are out of minutes (a dispatched job fails in 8 s with zero steps), so the
+# executor moves here. K approved storing the signing key in THIS repo's Actions secrets.
+#
+# One owner for the logic: the files under src/ are verbatim mirrors of
+# farmmer938-lgtm/AX_MASTER_BRAIN/tools/ (af_portfolio_manager, af_cow_swap, af_trade_hunter,
+# af_trend_strategy, af_trade_ledger, af_env, af_trade_heartbeat). Do not edit them here; the
+# brain is the source of truth and re-mirrors them.
+#
+# Hardening: this repository is PUBLIC, so the workflow runs only on schedule and workflow_dispatch
+# (never pull_request), pins first-party actions by major version, and never echoes the key. The
+# key is written to $RUNNER_TEMP for the length of the job and dies with the runner.
+#
+# Fail closed: without the secret the job says BLOCKED, scans only, and publishes NO heartbeat --
+# a heartbeat means "the autopilot ran", and it did not.
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: af-trade-hunt
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AF_BRAIN_DIR: ${{ github.workspace }}
+      AF_HEARTBEAT_LOCAL: ${{ github.workspace }}/watch/heartbeat.json
+      AF_HEARTBEAT_CADENCE_MIN: "360"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install trading deps
+        run: python3 -m pip install --quiet eth_account web3
+
+      - name: Key gate
+        id: key
+        env:
+          AF_MAIN_WALLET: ${{ secrets.AF_MAIN_WALLET }}
+        run: |
+          if [ -z "$AF_MAIN_WALLET" ]; then
+            echo "present=0" >> "$GITHUB_OUTPUT"
+            echo "::warning title=BLOCKED::AF_MAIN_WALLET is not set in this repo's Actions secrets — scanning only, nothing can be signed"
+            exit 0
+          fi
+          echo "present=1" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json, os, pathlib
+          blob = json.loads(os.environ["AF_MAIN_WALLET"])
+          pk = blob.get("private_key") or blob.get("pk") or blob.get("key")
+          if not pk:
+              raise SystemExit("BLOCKED: the AF_MAIN_WALLET blob has no private_key")
+          p = pathlib.Path(os.environ["RUNNER_TEMP"]) / "book.key"
+          p.write_text(pk)
+          p.chmod(0o600)
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"AF_SWAP_KEY_FILE={p}\n")
+          print("key materialised for this job only")
+          PY
+
+      - name: Hunt (scan)
+        run: python3 src/af_trade_hunter.py scan || echo "hunt produced no trade this cycle"
+
+      - name: Manage the open position
+        if: steps.key.outputs.present == '1'
+        run: python3 src/af_portfolio_manager.py monitor --execute || true
+
+      - name: Hunt and execute
+        if: steps.key.outputs.present == '1'
+        run: python3 src/af_portfolio_manager.py hunt --execute || true
+
+      - name: Heartbeat
+        if: steps.key.outputs.present == '1'
+        run: python3 src/af_trade_heartbeat.py --local
+
+      - name: Commit the record
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A AF_TRADE_HUNTER.json AF_TRADE_AUTO.json artifacts watch/heartbeat.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no change to record"
+          else
+            git commit -m "chore: trade cycle $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --no-rebase -X theirs --no-edit origin main || true
+            git push origin main
+          fi
