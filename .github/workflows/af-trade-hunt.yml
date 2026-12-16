@@ -40,6 +40,7 @@ jobs:
       AF_BRAIN_DIR: ${{ github.workspace }}
       AF_HEARTBEAT_LOCAL: ${{ github.workspace }}/watch/heartbeat.json
       AF_HEARTBEAT_CADENCE_MIN: "180"
+      AF_EXECUTOR: github-actions
       AF_EXPECT_WALLET: "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303"
       PYTHONUNBUFFERED: "1"
     steps:
@@ -110,7 +111,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A AF_TRADE_HUNTER.json AF_TRADE_AUTO.json artifacts watch/heartbeat.json 2>/dev/null || true
+          for p in AF_TRADE_HUNTER.json AF_TRADE_AUTO.json artifacts watch/heartbeat.json; do
+            if [ -e "$p" ]; then git add -A -- "$p"; fi
+          done
           if git diff --cached --quiet; then
             echo "no change to record"
           else
