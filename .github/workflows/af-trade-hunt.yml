@@ -13,12 +13,15 @@ name: AF Trade Hunt (public repo = free minutes)
 # (never pull_request), pins first-party actions by major version, and never echoes the key. The
 # key is written to $RUNNER_TEMP for the length of the job and dies with the runner.
 #
+# Cadence: every 3 h, and the heartbeat declares 180 min so the watchdog flags a missed deadline.
+# GitHub drops most cron fires, so four chances a day would be worse than eight.
+#
 # Fail closed: without the secret the job says BLOCKED, scans only, and publishes NO heartbeat --
 # a heartbeat means "the autopilot ran", and it did not.
 
 on:
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "23 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -35,7 +38,7 @@ jobs:
     env:
       AF_BRAIN_DIR: ${{ github.workspace }}
       AF_HEARTBEAT_LOCAL: ${{ github.workspace }}/watch/heartbeat.json
-      AF_HEARTBEAT_CADENCE_MIN: "360"
+      AF_HEARTBEAT_CADENCE_MIN: "180"
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
