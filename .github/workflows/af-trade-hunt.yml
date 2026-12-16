@@ -63,7 +63,11 @@ jobs:
           echo "present=1" >> "$GITHUB_OUTPUT"
           python3 - <<'PY'
           import json, os, pathlib
-          blob = json.loads(os.environ["AF_MAIN_WALLET"])
+          raw = os.environ["AF_MAIN_WALLET"].strip()
+          try:
+              blob = json.loads(raw)
+          except Exception:
+              blob = {"private_key": raw}          # a bare 0x key is accepted too
           pk = blob.get("private_key") or blob.get("pk") or blob.get("key")
           if not pk:
               raise SystemExit("BLOCKED: the AF_MAIN_WALLET blob has no private_key")
