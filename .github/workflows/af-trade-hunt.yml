@@ -56,12 +56,16 @@ jobs:
         id: key
         env:
           AF_BOOK_KEY: ${{ secrets.AF_BOOK_KEY }}
+          AF_MAIN_WALLET: ${{ secrets.AF_MAIN_WALLET }}
         run: |
-          if [ -z "$AF_BOOK_KEY" ]; then
+          KEY="${AF_BOOK_KEY:-$AF_MAIN_WALLET}"
+          if [ -z "$KEY" ]; then
             echo "present=0" >> "$GITHUB_OUTPUT"
-            echo "::warning title=BLOCKED::AF_BOOK_KEY is not set in this repo's Actions secrets — scanning only, nothing can be signed"
+            echo "::warning title=BLOCKED::neither AF_BOOK_KEY nor AF_MAIN_WALLET is set in this repo's Actions secrets — scanning only, nothing can be signed"
             exit 0
           fi
+          [ -z "$AF_BOOK_KEY" ] && echo "::warning::AF_BOOK_KEY is absent; falling back to AF_MAIN_WALLET (refused unless it controls the book)"
+          export AF_BOOK_KEY="$KEY"
           echo "present=1" >> "$GITHUB_OUTPUT"
           python3 - <<'PY'
           import json, os, pathlib
