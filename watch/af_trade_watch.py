@@ -86,7 +86,20 @@ def evaluate(hb: dict | None, err: str, now: float | None = None) -> dict:
         return {"verdict": "CRITICAL", "findings": findings, "checked_at": int(now)}
 
     age_min = (now - float(hb.get("epoch") or 0)) / 60.0
-    if age_min >= STALE_CRIT_MIN:
+    nxt = hb.get("next_expected_epoch")
+    if nxt:
+        # A scheduled executor promises its next heartbeat. Judge the promise, not the age:
+        # a 6-hour cadence is healthy at 5 h 59 m old and dead an hour after it was due.
+        late_min = (now - float(nxt)) / 60.0
+        if late_min > STALE_CRIT_MIN:
+            findings.append({"level": "CRITICAL", "code": "HEARTBEAT_LATE",
+                             "detail": f"heartbeat is {late_min:.0f} min past its own "
+                                       f"next_expected_epoch ({hb.get('cadence_min')} min cadence); "
+                                       f"executor presumed DEAD, position unmanaged"})
+        elif late_min > 0:
+            findings.append({"level": "WARN", "code": "HEARTBEAT_LATE",
+                             "detail": f"heartbeat {late_min:.0f} min past next_expected_epoch"})
+    elif age_min >= STALE_CRIT_MIN:
         findings.append({"level": "CRITICAL", "code": "HEARTBEAT_STALE",
                          "detail": f"heartbeat {age_min:.0f} min old (>= {STALE_CRIT_MIN}); "
                                    f"autopilot presumed DEAD, position unmanaged"})
@@ -214,6 +227,15 @@ def _self_test() -> int:
     check("stale heartbeat -> CRITICAL", evaluate(stale, "", now=now)["verdict"] == "CRITICAL")
     warn = dict(base, epoch=now - (STALE_WARN_MIN + 5) * 60)
     check("slightly stale -> WARN", evaluate(warn, "", now=now)["verdict"] == "WARN")
+    # A scheduled executor promises its next beat; a 6 h old heartbeat is healthy if the next
+    # beat is still due, and dead an hour after the deadline passed.
+    sched = dict(base, epoch=now - 6 * 3600, cadence_min=360, next_expected_epoch=now + 300)
+    check("scheduled: old but on time -> OK", evaluate(sched, "", now=now)["verdict"] == "OK")
+    late = dict(sched, next_expected_epoch=now - 10 * 60)
+    check("scheduled: 10 min late -> WARN", evaluate(late, "", now=now)["verdict"] == "WARN")
+    dead = dict(sched, next_expected_epoch=now - (STALE_CRIT_MIN + 5) * 60)
+    check("scheduled: missed deadline -> CRITICAL",
+          evaluate(dead, "", now=now)["verdict"] == "CRITICAL")
     dd = dict(base, drawdown_pct=-(DRAWDOWN_CRIT_PCT + 1))
     check("big drawdown -> CRITICAL", evaluate(dd, "", now=now)["verdict"] == "CRITICAL")
     ddw = dict(base, drawdown_pct=-(DRAWDOWN_WARN_PCT + 1))
