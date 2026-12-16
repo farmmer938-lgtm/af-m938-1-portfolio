@@ -264,6 +264,7 @@ def build() -> dict:
         "pnl": _pnl_summary(),
         # A runner-based executor fires on a schedule, not every 10 minutes. It states when the
         # next heartbeat is due so the watchdog measures a missed deadline, not a fixed 90 min.
+        "executor": os.environ.get("AF_EXECUTOR", "pod"),
         "cadence_min": int(os.environ.get("AF_HEARTBEAT_CADENCE_MIN", "360")),
         "next_expected_epoch": int(time.time()) + int(os.environ.get("AF_HEARTBEAT_CADENCE_MIN", "360")) * 60,
     }
