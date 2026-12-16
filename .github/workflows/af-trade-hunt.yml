@@ -11,7 +11,8 @@ name: AF Trade Hunt (public repo = free minutes)
 #
 # Hardening: this repository is PUBLIC, so the workflow runs only on schedule and workflow_dispatch
 # (never pull_request), pins first-party actions by major version, and never echoes the key. The
-# key is written to $RUNNER_TEMP for the length of the job and dies with the runner.
+# key is the BOOK key (K's 0xF007...2303), never AF_MAIN_WALLET (that is AF's own dust wallet), and is
+# written to $RUNNER_TEMP for the length of the job and dies with the runner.
 #
 # Cadence: every 3 h, and the heartbeat declares 180 min so the watchdog flags a missed deadline.
 # GitHub drops most cron fires, so four chances a day would be worse than eight.
@@ -39,6 +40,7 @@ jobs:
       AF_BRAIN_DIR: ${{ github.workspace }}
       AF_HEARTBEAT_LOCAL: ${{ github.workspace }}/watch/heartbeat.json
       AF_HEARTBEAT_CADENCE_MIN: "180"
+      AF_EXPECT_WALLET: "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303"
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -53,30 +55,36 @@ jobs:
       - name: Key gate
         id: key
         env:
-          AF_MAIN_WALLET: ${{ secrets.AF_MAIN_WALLET }}
+          AF_BOOK_KEY: ${{ secrets.AF_BOOK_KEY }}
         run: |
-          if [ -z "$AF_MAIN_WALLET" ]; then
+          if [ -z "$AF_BOOK_KEY" ]; then
             echo "present=0" >> "$GITHUB_OUTPUT"
-            echo "::warning title=BLOCKED::AF_MAIN_WALLET is not set in this repo's Actions secrets — scanning only, nothing can be signed"
+            echo "::warning title=BLOCKED::AF_BOOK_KEY is not set in this repo's Actions secrets — scanning only, nothing can be signed"
             exit 0
           fi
           echo "present=1" >> "$GITHUB_OUTPUT"
           python3 - <<'PY'
           import json, os, pathlib
-          raw = os.environ["AF_MAIN_WALLET"].strip()
+          raw = os.environ["AF_BOOK_KEY"].strip()
           try:
               blob = json.loads(raw)
           except Exception:
               blob = {"private_key": raw}          # a bare 0x key is accepted too
           pk = blob.get("private_key") or blob.get("pk") or blob.get("key")
           if not pk:
-              raise SystemExit("BLOCKED: the AF_MAIN_WALLET blob has no private_key")
+              raise SystemExit("BLOCKED: AF_BOOK_KEY has no private_key")
           p = pathlib.Path(os.environ["RUNNER_TEMP"]) / "book.key"
           p.write_text(pk)
           p.chmod(0o600)
           with open(os.environ["GITHUB_ENV"], "a") as f:
               f.write(f"AF_SWAP_KEY_FILE={p}\n")
-          print("key materialised for this job only")
+          from eth_account import Account
+          got = Account.from_key(pk).address
+          want = os.environ["AF_EXPECT_WALLET"]
+          print(f"key materialised for this job only; it controls {got}")
+          if got.lower() != want.lower():
+              raise SystemExit(f"REFUSING: AF_BOOK_KEY controls {got}, expected {want}. "
+                               "AF_MAIN_WALLET is AF's own dust wallet -- never trade the book with it.")
           PY
 
       - name: Hunt (scan)
