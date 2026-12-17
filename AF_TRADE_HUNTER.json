@@ -1,14 +1,14 @@
 {
- "at": "2026-12-17T09:54:20Z",
+ "at": "2026-12-17T13:29:50Z",
  "mode": "meanrev",
  "scanned": 0,
- "raw_pools": 110,
+ "raw_pools": 112,
  "verified": 0,
  "pick": null,
  "candidates": [],
  "notional_usdc": 4.0,
  "book_usdc": 4.932814,
  "target_gain_pct": 30.0,
- "secs": 189.0,
- "note": "no candidate cleared the gates (raw pools seen: 110) \u2014 honest no-trade"
+ "secs": 204.2,
+ "note": "no candidate cleared the gates (raw pools seen: 112) \u2014 honest no-trade"
 }
