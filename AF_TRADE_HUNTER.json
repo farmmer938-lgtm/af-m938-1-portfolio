@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T13:29:50Z",
+ "at": "2026-12-17T13:38:26Z",
  "mode": "meanrev",
  "scanned": 0,
  "raw_pools": 112,
@@ -9,6 +9,6 @@
  "notional_usdc": 4.0,
  "book_usdc": 4.932814,
  "target_gain_pct": 30.0,
- "secs": 204.2,
+ "secs": 189.7,
  "note": "no candidate cleared the gates (raw pools seen: 112) \u2014 honest no-trade"
 }
