@@ -202,6 +202,15 @@ def autopilot_alive() -> dict:
     return info
 
 
+def summary_line(hb: dict) -> str:
+    ap = hb.get("autopilot") or {}
+    alive = ap["alive"] if ap.get("applicable", True) else "n/a"
+    return (f"heartbeat {hb['at']}  value ${hb['value_usdc']}  "
+            f"hwm ${hb['hwm_usdc']}  dd {hb['drawdown_pct']}%  "
+            f"pending_orders {hb['open_cow_orders']['count']}  "
+            f"autopilot_alive {alive}  {hb.get('published', 'local-only')}")
+
+
 def _pnl_summary() -> dict:
     """Realized/open PnL so every heartbeat records whether the book is actually earning.
     Best-effort: a failure here must never stop the heartbeat from publishing."""
@@ -369,10 +378,7 @@ def main() -> int:
     if a.json:
         print(json.dumps(hb, indent=1))
     else:
-        print(f"heartbeat {hb['at']}  value ${hb['value_usdc']}  "
-              f"hwm ${hb['hwm_usdc']}  dd {hb['drawdown_pct']}%  "
-              f"pending_orders {hb['open_cow_orders']['count']}  "
-              f"autopilot_alive {hb['autopilot']['alive']}  {hb.get('published','local-only')}")
+        print(summary_line(hb))
     # A heartbeat that could not be published is the failure the external watchdog exists to
     # catch: exiting 0 here made the loop log FAIL forever without anything going red.
     return 1 if str(hb.get("published", "")).startswith("FAIL") else 0
