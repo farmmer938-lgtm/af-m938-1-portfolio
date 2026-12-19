@@ -306,7 +306,10 @@ def decide(pnl_pct, peak_pct, age_days, plan=None):
         return "trailing_stop"
     if pnl_pct <= -STOP_LOSS_PCT:
         return "stop_loss"
-    if age_days >= MAX_HOLD_DAYS and pnl_pct < 0:
+    # The dip edge was measured as a FIXED horizon (tools/af_wavetrend.py: hold ~3 days), so a
+    # winner that has not reached +3.5% still closes on day 3. Letting it run past the horizon is a
+    # different, untested strategy. Momentum keeps the old "only stop a loser" rule.
+    if age_days >= MAX_HOLD_DAYS and (HUNT_MODE == "meanrev" or pnl_pct < 0):
         return "time_stop"
     return None
 
