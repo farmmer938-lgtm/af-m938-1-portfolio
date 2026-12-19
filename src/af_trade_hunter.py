@@ -240,11 +240,17 @@ def _pct(d: dict, k: str) -> float:
 
 
 LAST_RAW = 0   # pools actually seen this scan, before any gate: 0 means "no data", not "no setup"
+REJECTS: dict[str, int] = {}   # why pools failed, so "no trade" can be read as a reason, not a mood
+
+
+def _rej(reason: str) -> None:
+    REJECTS[reason] = REJECTS.get(reason, 0) + 1
 
 
 def pool_candidates(attrs: dict, base_addr: str, quote_addr: str, now: float) -> dict | None:
     """Apply the pool-level gates. Return a normalized candidate or None."""
     if (base_addr or "").lower() in QUOTES:
+        _rej("quote_as_base")
         return None
     pc = attrs.get("price_change_percentage") or {}
     vol = attrs.get("volume_usd") or {}
@@ -256,16 +262,20 @@ def pool_candidates(attrs: dict, base_addr: str, quote_addr: str, now: float) ->
     except Exception:  # noqa: BLE001
         age_h = 0.0
     if liq < MIN_LIQ_USD or vol24 < MIN_VOL24_USD or age_h < MIN_AGE_HOURS:
+        _rej("thin_pool")
         return None
     if liq <= 0 or vol24 / liq < MIN_VOL_LIQ:
+        _rej("stagnant")
         return None
     fdv = _pct(attrs, "fdv_usd")
     if HUNT_MODE == "meanrev":
         # BUY THE DIP: the measured edge. Entry gate = a real 1-day drop, still liquid, not a
         # continuing collapse. (h24 in [-25%, -8%], h6 not still falling hard.)
         if not (MR_MIN_DROP <= h24 <= MR_MAX_DROP):
+            _rej("no_dip" if h24 > MR_MAX_DROP else "too_deep")
             return None
         if h6 > MR_MAX_H6:
+            _rej("already_bouncing")
             return None
         score = (-h24) * 0.5 + 0.2 * (-h6) + 2.0 * min(vol24 / liq, 3.0)
         return {"name": attrs.get("name"), "base_token": base_addr, "quote_token": quote_addr,
@@ -276,6 +286,7 @@ def pool_candidates(attrs: dict, base_addr: str, quote_addr: str, now: float) ->
                 "mode": "meanrev"}
     # Momentum mode (legacy): up on the day, not crashing now, and not a blow-off spike.
     if not (MIN_H24 <= h24 <= MAX_H24) or h1 < MIN_H1 or h6 < MIN_H6:
+        _rej("momentum_trend")
         return None
     if not (MIN_M5 <= m5 <= MAX_M5):
         return None
@@ -560,7 +571,7 @@ def hunt(verify_n: int = VERIFY_N, write: bool = True) -> dict:
     book = book_usdc()
     quoted = NOTIONAL if book is None else round(min(NOTIONAL, book), 6)
     out = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "mode": HUNT_MODE,
-           "scanned": len(pools), "raw_pools": LAST_RAW,
+           "scanned": len(pools), "raw_pools": LAST_RAW, "gate_fails": dict(sorted(REJECTS.items(), key=lambda kv: -kv[1])),
            "verified": len(survivors), "pick": pick, "candidates": survivors[:5],
            "notional_usdc": quoted, "book_usdc": book,
            "target_gain_pct": TARGET_GAIN_PCT,
