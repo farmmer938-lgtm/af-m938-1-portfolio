@@ -178,6 +178,13 @@ def autopilot_alive() -> dict:
     """Best-effort: is the portfolio loop process alive in THIS sandbox? The
     watchdog cannot see the process, so this is advisory — the freshness of the
     heartbeat's own ts is the real liveness signal."""
+    executor = os.environ.get("AF_EXECUTOR", "pod")
+    if executor != "pod":
+        # On a GitHub runner there is no long-lived loop and no /workspace pidfile, so a pid probe
+        # can only report "dead" and teach the reader to ignore the field. Liveness there is the
+        # heartbeat's own next_expected_epoch, which the watchdog already judges.
+        return {"applicable": False, "executor": executor,
+                "note": "no local loop; judged by next_expected_epoch"}
     pidfile = Path("/workspace/.af-portfolio.pid")
     info = {"pidfile": str(pidfile), "pid": None, "alive": False}
     try:
