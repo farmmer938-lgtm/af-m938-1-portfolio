@@ -119,9 +119,13 @@ MR_MAX_DROP = float(os.environ.get("AF_HUNT_MR_MAX_DROP", "-12.0"))   # a real d
 # earns +1.15%/trade at -8% (n=962, t=3.21), +3.92% at -12% (n=286, t=5.15) and +5.03% at -15%
 # (n=129). The WaveTrend green dot was tested as an entry and fails out-of-sample (-0.18%, n=362).
 # Shallower dips are kept out by default; AF_HUNT_MR_MAX_DROP=-8.0 restores the old band.
-MR_MAX_H6 = float(os.environ.get("AF_HUNT_MR_MAX_H6", "1.0"))         # not still crashing this 6h
+MR_MAX_H6 = float(os.environ.get("AF_HUNT_MR_MAX_H6", "1.0"))         # h6 must be <= this: no buying into a 6h bounce
 CRASH_ETH_H24 = float(os.environ.get("AF_HUNT_CRASH_ETH_H24", "-12.0"))  # market-wide crash guard
-TARGET_GAIN_PCT = float(os.environ.get("AF_HUNT_TARGET_PCT", "30.0"))  # take-profit target
+# The friction gate is a fraction of the move the trade is actually aiming at. The executor's TP is
+# +3.5% in meanrev and +20% in momentum (af_portfolio_manager.TAKE_PROFIT_PCT); a stale 30% default
+# here let a pick through with up to 7.5% round-trip friction against a 3.5% target.
+TARGET_GAIN_PCT = float(os.environ.get("AF_HUNT_TARGET_PCT",
+                                       "3.5" if HUNT_MODE == "meanrev" else "20.0"))
 MAX_FRICTION_FRAC = float(os.environ.get("AF_HUNT_MAX_FRICTION_FRAC", "0.25"))  # friction < 25% of target
 MIN_HOLDERS = int(os.environ.get("AF_HUNT_MIN_HOLDERS", "200"))
 MAX_TAX = float(os.environ.get("AF_HUNT_MAX_TAX", "0.10"))
