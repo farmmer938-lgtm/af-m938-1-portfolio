@@ -30,6 +30,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from af_book_holds import long_hold_value, untracked_holdings
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 REPO = os.environ.get("AF_BRAIN_REPO", "farmmer938-lgtm/AX_MASTER_BRAIN")
@@ -262,7 +264,11 @@ def build() -> dict:
     gas_reserve = 0.0005
     tradeable_eth = max(0.0, eth - gas_reserve)
     pos_value, pos_detail = held_positions_value()
-    value_usdc = usdc + weth + (tradeable_eth * price if price else 0.0) + pos_value
+    # Assets no position tracks (K's long hold, incident 2026-12-19). Without this the book reads
+    # as zero and the watchdog reports a 100% loss on money that is still in the wallet.
+    holds = long_hold_value(untracked_holdings(WALLET))
+    value_usdc = usdc + weth + (tradeable_eth * price if price else 0.0) + pos_value \
+        + ((holds or {}).get("value_usdc") or 0.0)
     hb = {
         "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "epoch": int(time.time()),
@@ -271,6 +277,7 @@ def build() -> dict:
         "balances": {"usdc": round(usdc, 6), "weth": round(weth, 8), "eth": round(eth, 8)},
         "positions": pos_detail,
         "positions_value_usdc": round(pos_value, 4),
+        "long_holds": holds,
         "gas_reserve_eth": gas_reserve,
         "eth_price_usd": price,
         "value_usdc": round(value_usdc, 4),
