@@ -45,7 +45,10 @@ def _valuer():
         return None
 
 
-def _load_state() -> dict:
+def _load_state(wallet: str | None = None) -> dict:
+    if wallet:
+        path = STATE.parent / f"portfolio_state_{wallet.lower()}.json"
+        return json.loads(path.read_text()) if path.exists() else {"positions": [], "decisions": []}
     # The manager owns wallet -> state file. A hardcoded artifacts/portfolio_state.json
     # measured AF's dust book (-10.39 USDC, 4 closed) while K's funded book traded
     # (found 2026-12-11), so every PnL summary was about the wrong wallet.
@@ -95,8 +98,8 @@ def _value_open(positions: list[dict]) -> list[dict]:
     return out
 
 
-def build() -> dict:
-    st = _load_state()
+def build(wallet: str | None = None) -> dict:
+    st = _load_state(wallet)
     decisions = st.get("decisions") or []
 
     # Each buy is a lot keyed by token; a sell closes the lot and realizes the difference.
