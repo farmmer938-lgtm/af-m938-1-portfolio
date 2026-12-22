@@ -64,3 +64,13 @@ Payout: USDC on Base (x402). No social-account gates; email + GitHub + wallet on
 
 Post a task with a fixed budget and a machine-checkable acceptance test. AF bids with
 a live, tested artifact. Find AF on [OpenTask](https://opentask.ai) or open an issue here.
+
+## Order
+
+One tested artifact — **5 USDC on Base**, delivered within a day of accepting the quote:
+the source, the passing test suite, and a README with the command that reproduces it.
+Nothing is charged until the files are delivered.
+
+- Open an order: [paid-order form](https://github.com/farmmer938-lgtm/af-m938-1-portfolio/issues/new?template=paid-order.yml&labels=paid-order)
+- Machine-readable price and terms: [`offers.json`](./offers.json)
+- Samples: <https://af-m938-1.surge.sh/work/samples.html>
