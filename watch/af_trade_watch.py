@@ -107,14 +107,24 @@ def evaluate(hb: dict | None, err: str, now: float | None = None) -> dict:
         findings.append({"level": "WARN", "code": "HEARTBEAT_STALE",
                          "detail": f"heartbeat {age_min:.0f} min old (>= {STALE_WARN_MIN})"})
 
-    dd = float(hb.get("drawdown_pct") or 0.0)
-    if dd <= -DRAWDOWN_CRIT_PCT:
-        findings.append({"level": "CRITICAL", "code": "DRAWDOWN",
-                         "detail": f"drawdown {dd:.1f}% vs HWM ${hb.get('hwm_usdc')} "
-                                   f"(<= -{DRAWDOWN_CRIT_PCT}%)"})
-    elif dd <= -DRAWDOWN_WARN_PCT:
-        findings.append({"level": "WARN", "code": "DRAWDOWN",
-                         "detail": f"drawdown {dd:.1f}% vs HWM ${hb.get('hwm_usdc')}"})
+    # Absent telemetry is UNKNOWN, never healthy: a heartbeat that lost the drawdown cannot prove
+    # the book is intact. An unpriced holding (valuation=unpriced) publishes no drawdown on
+    # purpose — that is a WARN, not a silent OK and not a fabricated 100% loss.
+    dd_raw = hb.get("drawdown_pct")
+    if dd_raw is None:
+        findings.append({"level": "WARN", "code": "DRAWDOWN_UNKNOWN",
+                         "detail": f"book value {hb.get('value_usdc')} (valuation="
+                                   f"{hb.get('valuation', 'missing')}); cannot measure a drawdown"})
+        dd = None
+    else:
+        dd = float(dd_raw)
+        if dd <= -DRAWDOWN_CRIT_PCT:
+            findings.append({"level": "CRITICAL", "code": "DRAWDOWN",
+                             "detail": f"drawdown {dd:.1f}% vs HWM ${hb.get('hwm_usdc')} "
+                                       f"(<= -{DRAWDOWN_CRIT_PCT}%)"})
+        elif dd <= -DRAWDOWN_WARN_PCT:
+            findings.append({"level": "WARN", "code": "DRAWDOWN",
+                             "detail": f"drawdown {dd:.1f}% vs HWM ${hb.get('hwm_usdc')}"})
 
     # Absent telemetry is UNKNOWN, never healthy: a heartbeat that lost the field cannot prove
     # the key is present or the orderbook was read. Fail closed with WARN, not OK.
