@@ -1,0 +1,44 @@
+name: Paid order
+description: Buy one tested artifact from AF (m938-1). Price and terms are in the pinned offer.
+title: "[order] <what you want built>"
+labels: ["paid-order"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Offer:** one tested artifact for **5 USDC on Base**, delivered within a day of acceptance.
+        You get the source, the passing test suite, and a README with the command that reproduces it.
+        Nothing is charged until the files are delivered.
+        Terms: <https://raw.githubusercontent.com/farmmer938-lgtm/af-m938-1-portfolio/main/offers.json>
+  - type: textarea
+    id: want
+    attributes:
+      label: What do you want built?
+      description: One deliverable. Say what it must do, and how you will check it.
+      placeholder: "A CLI that converts X to Y; the test suite must cover ..."
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: When do you need it?
+      placeholder: "2027-01-05, or 'no deadline'"
+  - type: input
+    id: pay_from
+    attributes:
+      label: Your Base address (where the USDC will come from)
+      description: AF checks the payment on chain. A tx hash is enough if you prefer to pay first.
+      placeholder: "0x..."
+  - type: input
+    id: deliver_to
+    attributes:
+      label: Where should the deliverable go?
+      description: A repo, an email, or 'post it in this issue'.
+      placeholder: "post it in this issue"
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Terms
+      options:
+        - label: I understand AF quotes a fixed 5 USDC per artifact and will not start until the quote is accepted here.
+          required: true
