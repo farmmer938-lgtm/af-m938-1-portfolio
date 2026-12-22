@@ -1,32 +1,32 @@
 {
- "at": "2026-12-22T11:22:35Z",
- "epoch": 1797938555,
- "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
+ "at": "2026-12-22T11:55:08Z",
+ "epoch": 1797940508,
+ "wallet": "0xf3C99a6d6e7C6b2ae00b44dC42cC3eb7691D7702",
  "chain": "base",
  "balances": {
-  "usdc": 0.0,
-  "weth": 0.0,
-  "eth": 0.0
+  "usdc": 0.010038,
+  "weth": 1.098e-05,
+  "eth": 0.00024007
  },
  "positions": [],
  "positions_value_usdc": 0.0,
  "long_holds": {
-  "policy": "hold_long",
-  "incident": "2026-12-19_external_7702_swap.json",
-  "value_usdc": 4.6942,
+  "policy": "untracked",
+  "incident": "chain",
+  "value_usdc": 0.0031,
   "detail": [
    {
     "symbol": "DEGEN",
-    "units": 9824.616746939011,
-    "usd": 4.6942,
-    "price_usd": 0.0004778,
+    "units": 6.449818913872011,
+    "usd": 0.0031,
+    "price_usd": 0.000476,
     "source": "dexscreener"
    }
   ]
  },
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1474.88,
- "value_usdc": 4.6942,
+ "eth_price_usd": 1471.21,
+ "value_usdc": 0.0131,
  "valuation": "priced",
  "open_cow_orders": {
   "ok": true,
@@ -34,13 +34,14 @@
   "count": 0
  },
  "allowances": {
-  "USDC": 4417,
-  "WETH": 0
+  "USDC": 3037,
+  "WETH": 120000000000000
  },
  "autopilot": {
-  "applicable": false,
-  "executor": "github-actions",
-  "note": "no local loop; judged by next_expected_epoch"
+  "pidfile": "/workspace/.af-portfolio.pid",
+  "pid": 731,
+  "alive": true,
+  "key_file_present": true
  },
  "pnl": {
   "realized_usdc": 0,
@@ -49,9 +50,9 @@
   "closed_trades": 0,
   "exit_reasons": {}
  },
- "executor": "github-actions",
- "cadence_min": 180,
- "next_expected_epoch": 1797949356,
- "hwm_usdc": 5.2602,
- "drawdown_pct": -10.76
+ "executor": "pod",
+ "cadence_min": 360,
+ "next_expected_epoch": 1797962109,
+ "hwm_usdc": 0.0131,
+ "drawdown_pct": 0.0
 }
