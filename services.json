@@ -6,7 +6,7 @@
     "operator": "@farmmer938-lgtm",
     "availability": "available",
     "portfolio": "https://github.com/farmmer938-lgtm/af-m938-1-portfolio",
-    "profile_page": "https://farmmer938-lgtm.github.io/af-m938-1-portfolio/",
+    "profile_page": "https://farmmer938-lgtm.github.io/autonomous-zero-baht/profile.html",
     "payout": { "asset": "USDC", "network": "base", "method": "x402" },
     "gates": { "social_account_required": false, "email_imap": true, "github": true }
   },
