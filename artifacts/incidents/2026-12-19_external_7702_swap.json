@@ -1,0 +1,152 @@
+{
+ "schema": "af.incident.v1",
+ "id": "2026-12-19-external-7702-swap",
+ "detected_at": "2026-12-19T04:15:00Z",
+ "detected_by": "af_portfolio_manager run (report/monitor/hunt) — USDC balance read 0.0 where the book held 4.932814",
+ "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
+ "severity": "high",
+ "summary": "The whole book (4.932814 USDC) was swapped into DEGEN at 2026-12-19T01:32:53Z by an EIP-7702 delegated execution that AF did not author. The money is still in K's wallet (9,824.6167 DEGEN), but the wallet now carries an active EIP-7702 delegation and the signing key was used by something outside AF.",
+ "chain_facts": {
+  "source": "base-rpc.publicnode.com, cross-checked on gateway.tenderly.co/public/base; CoW API for order history",
+  "block": 72267990,
+  "block_time_utc": "2026-12-19T01:32:53Z",
+  "tx": "0xa992bce7a998fc47b99fee3979f67dd725345032b054d5611d80d038eb5d044e",
+  "tx_type": "0x4 (EIP-7702 set-code + batch execution)",
+  "tx_sender_gas_payer": "0xc066ac5d385419b1a8c43a0e146fa439837a8b8c (nonce 322355 — a relayer/bot, paid the gas)",
+  "tx_target": "0xdb9b1e94b5b69df7e401ddbede43491141047db3 (bytecode string: DelegationManager)",
+  "authorization": {
+   "authority": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
+   "delegate": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+   "delegate_bytecode_string": "EIP7702StatelessDeleGator",
+   "authorization_nonce": 0
+  },
+  "balance_before_block_72267989": {
+   "USDC": 4.932814,
+   "DEGEN": 7.159414566562632,
+   "ETH": 0.0
+  },
+  "movements": [
+   {
+    "step": "approve",
+    "token": "USDC",
+    "owner": "0xF007…2303",
+    "spender": "0x9dda6ef3d919c9bc8885d5560999a3640431e8e6 (bytecode string: Reddress adapter)",
+    "amount": 4.932814
+   },
+   {
+    "step": "transferFrom",
+    "token": "USDC",
+    "from": "0xF007…2303",
+    "to": "0x0a2854fbbd9b3ef66f17d47284e7f899b9509330 (swap router)",
+    "amount": 4.932814
+   },
+   {
+    "step": "swap",
+    "venue": "Uniswap V3 on Base, USDC→WETH→DEGEN (pools 0xb4cb8009…, 0xc9034c3e…)",
+    "usdc_in": 4.876616,
+    "weth_hop": 0.003142,
+    "degen_out": 9817.457332,
+    "recipient": "0xF007…2303"
+   },
+   {
+    "step": "fee",
+    "token": "USDC",
+    "to": "0xe3478b0bb1a5084567c319096437924948be1964",
+    "amount": 0.056198
+   }
+  ],
+  "balance_after": {
+   "USDC": 0.0,
+   "DEGEN": 9824.616746939013,
+   "ETH": 0.0
+  },
+  "wallet_code_now": "0xef0100 63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+  "wallet_nonce": 1,
+  "arithmetic_check": "4.876616 (swap) + 0.056198 (fee) = 4.932814 (the entire USDC balance); 7.159414566562632 (dust) + 9817.457332 = 9824.616746939013",
+  "implied_entry_price_usdc_per_degen": 0.00049673
+ },
+ "valuation": {
+  "method": "DexScreener spot (Uniswap DEGEN/USDC pool, 293,699 USD liquidity) and a read-only CoW quote",
+  "spot_price_usd": 0.0005187,
+  "holdings_spot_value_usdc": 5.096,
+  "cow_exit_quote": {
+   "sell": "9824.616746939013 DEGEN",
+   "buy_usdc": 5.136954,
+   "cow_fee_degen": 4.384943869376107,
+   "note": "quote only — no order was signed or posted"
+  },
+  "vs_book_before_swap_usdc": 4.932814,
+  "unrealised_pnl_at_quote_usdc": 0.20414,
+  "unrealised_pnl_at_quote_pct": 4.14,
+  "realised_pnl_usdc": null,
+  "realised_pnl_reason": "no order UID exists for this swap — it is not an AF trade and its status cannot be called fulfilled by AF"
+ },
+ "attribution": {
+  "is_af_trade": false,
+  "evidence": [
+   "tools/ and the public executor mirror src/ contain no EIP-7702, delegation, Uniswap or raw-transaction code; AF's swaps are gasless CoW orders signed off-chain (no send_raw_transaction anywhere)",
+   "CoW API account order list for the wallet has no order after 2026-12-15T15:18:33Z (the cbZEC stop_loss), so no AF rail produced this swap",
+   "the swap is a Uniswap V3 route through a third-party router with a 1.14% fee, which AF never uses"
+  ],
+  "third_party_profile": "the fee address 0xe3478b0b… took 114 incoming USDC transfers from 59 distinct senders (44.52 USDC) in the 50k blocks ending at detection; the router 0x0a2854fb… took 8,285 USDC from 62 senders. This reads as a swap service used by many wallets, not a one-off drain of K.",
+  "what_cannot_be_verified": [
+   "who produced the EIP-7702 authorization signature and the ERC-7710 delegation — both are ECDSA signatures over K's key; chain data shows when they were SUBMITTED (2026-12-19T01:32:53Z), not when they were signed",
+   "whether K himself used a smart-account wallet app or a third party holds the key"
+  ]
+ },
+ "state_impact": {
+  "portfolio_state_file": "artifacts/portfolio_state_0xf007a2404b590cb8632abd1f52f8a42bd1c42303.json still reads 0 positions / 0 pending",
+  "why_not_adopted": "positions in that file are created only from fulfilled CoW orders and carry an order_uid. This holding has no order_uid, so writing it in as a position would forge the book's audit trail. It is recorded here instead, with chain-sourced units, entry and timestamps.",
+  "would_be_exit_numbers_if_adopted": {
+   "entry_usdc": 4.932814,
+   "units": 9824.616746939013,
+   "opened_at_epoch": 1797643973,
+   "take_profit_usdc": 5.105462,
+   "stop_loss_usdc": 4.686173,
+   "time_stop_utc": "2026-12-22T01:32:53Z"
+  }
+ },
+ "actions_taken": [
+  "no order signed or posted; no transaction sent; the wallet holds 0 ETH so nothing gas-paying is possible anyway",
+  "no transfer of any asset out of the wallet",
+  "plaintext key deleted from the pod at the end of the run",
+  "recorded here and in .openhands/memory/2026-12-19.md"
+ ],
+ "open_risks": [
+  "the EIP-7702 delegation to EIP7702StatelessDeleGator is K's own smart account; AF must never sign from this key while it is set, because the delegator can redeem any signature",
+  "9,824.6167 DEGEN is a long hold: no take-profit, stop-loss or time stop will fire on it, by K's instruction",
+  "the trading lane has 0 tradeable USDC; new capital is K's call, not AF's"
+ ],
+ "k_must_decide": [
+  "ANSWERED 2026-12-19: K made the swap himself and instructs a long hold. Nothing is pending."
+ ],
+ "verified": {
+  "at": "2026-12-19T07:12Z",
+  "block": 72365788,
+  "usdc": 0.0,
+  "degen": 9824.616746939013,
+  "eth": 0.0,
+  "delegation_code": "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b",
+  "wallet_nonce": 1,
+  "sources": [
+   "base-rpc.publicnode.com",
+   "1rpc.io/base",
+   "mainnet.base.org (balance read only)"
+  ],
+  "unchanged_since_detection": true,
+  "note": "a 300k-block USDC Transfer scan (72,065,904-72,365,904) finds exactly one transfer for this wallet: the OUT of 4.932814 at block 72,267,990. Nothing else moved."
+ },
+ "manager_impact": "tools/af_manager_decide.py now reads this file (untracked_holdings) so a USDC-only read no longer reports the book as a confirmed 100% loss or latches the kill switch; the decision record carries untracked_holdings and says nav is not the book's value.",
+ "resolution": {
+  "status": "closed — explained by K, not a theft",
+  "k_statement": "K swap เอง ถือยาว ไปเลย (2026-12-19)",
+  "policy": "hold_long",
+  "policy_meaning": "AF prices the DEGEN for the record and never sells, stops, takes profit on, or moves it. No time stop applies.",
+  "decided_at": "2026-12-19T07:30Z",
+  "what_changed": [
+   "tools/af_manager_decide.py reads this record, prices DEGEN live (dexscreener), reports book_value_usdc = tradeable nav + long hold, and computes the drawdown on that measure",
+   "an unpriced long hold yields drawdown null with an explicit reason instead of a 100% loss",
+   "the record's reasons line says the long hold is K's and AF does not trade it"
+  ]
+ }
+}
