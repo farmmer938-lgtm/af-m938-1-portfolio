@@ -1,6 +1,6 @@
 {
- "at": "2026-12-22T06:21:54Z",
- "epoch": 1797920514,
+ "at": "2026-12-22T09:56:47Z",
+ "epoch": 1797933407,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -12,7 +12,7 @@
  "positions_value_usdc": 0.0,
  "long_holds": null,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1464.31,
+ "eth_price_usd": 1465.04,
  "value_usdc": 0.0,
  "open_cow_orders": {
   "ok": true,
@@ -37,7 +37,7 @@
  },
  "executor": "github-actions",
  "cadence_min": 180,
- "next_expected_epoch": 1797931314,
+ "next_expected_epoch": 1797944208,
  "hwm_usdc": 5.2602,
  "drawdown_pct": -100.0
 }
