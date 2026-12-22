@@ -136,8 +136,15 @@ def evaluate(hb: dict | None, err: str, now: float | None = None) -> dict:
         findings.append({"level": "WARN", "code": "COW_ORDERS_UNKNOWN",
                          "detail": "heartbeat has no open_cow_orders.ok; pending-order state unknown"})
 
-    key_present = (hb.get("autopilot") or {}).get("key_file_present")
-    if key_present is False:
+    ap = hb.get("autopilot") or {}
+    key_present = ap.get("key_file_present")
+    if ap.get("applicable") is False and ap.get("executor"):
+        # The heartbeat declares autopilot out of this executor's scope (a GitHub runner has no
+        # long-lived loop and holds no signing key by design, and says which executor it is).
+        # Warning every cycle about a key the executor never claimed trains the reader to ignore
+        # this rail. An unexplained "not applicable" is still unknown, below.
+        pass
+    elif key_present is False:
         findings.append({"level": "CRITICAL", "code": "NO_SWAP_KEY",
                          "detail": "swap key file missing in the sandbox; autopilot cannot trade"})
     elif key_present is None:
