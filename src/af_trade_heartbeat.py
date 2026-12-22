@@ -30,7 +30,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from af_book_holds import long_hold_value, untracked_holdings
+from af_book_holds import book_measure, long_hold_value, untracked_holdings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -207,7 +207,7 @@ def autopilot_alive() -> dict:
 def summary_line(hb: dict) -> str:
     ap = hb.get("autopilot") or {}
     alive = ap["alive"] if ap.get("applicable", True) else "n/a"
-    return (f"heartbeat {hb['at']}  value ${hb['value_usdc']}  "
+    return (f"heartbeat {hb['at']}  value ${hb['value_usdc'] if hb['value_usdc'] is not None else 'unpriced'}  "
             f"hwm ${hb['hwm_usdc']}  dd {hb['drawdown_pct']}%  "
             f"pending_orders {hb['open_cow_orders']['count']}  "
             f"autopilot_alive {alive}  {hb.get('published', 'local-only')}")
@@ -256,6 +256,15 @@ def held_positions_value() -> tuple[float, list]:
     return total, detail
 
 
+def book_valuation(nav: float, untracked: dict | None, holds: dict | None) -> float | None:
+    """The book's value, or None when a holding exists but cannot be priced.
+
+    An unpriced holding must not read as a loss: None makes the heartbeat say "unpriced"
+    instead of publishing a 0 value the watchdog calls a 100% drawdown.
+    """
+    return book_measure(nav, (holds or {}).get("value_usdc"), bool(untracked))
+
+
 def build() -> dict:
     usdc = erc20_balance(*TOKENS["USDC"])
     weth = erc20_balance(*TOKENS["WETH"])
@@ -266,9 +275,10 @@ def build() -> dict:
     pos_value, pos_detail = held_positions_value()
     # Assets no position tracks (K's long hold, incident 2026-12-19). Without this the book reads
     # as zero and the watchdog reports a 100% loss on money that is still in the wallet.
-    holds = long_hold_value(untracked_holdings(WALLET))
-    value_usdc = usdc + weth + (tradeable_eth * price if price else 0.0) + pos_value \
-        + ((holds or {}).get("value_usdc") or 0.0)
+    untracked = untracked_holdings(WALLET, erc20_balance)
+    holds = long_hold_value(untracked)
+    nav = usdc + weth + (tradeable_eth * price if price else 0.0) + pos_value
+    value_usdc = book_valuation(nav, untracked, holds)
     hb = {
         "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "epoch": int(time.time()),
@@ -280,7 +290,8 @@ def build() -> dict:
         "long_holds": holds,
         "gas_reserve_eth": gas_reserve,
         "eth_price_usd": price,
-        "value_usdc": round(value_usdc, 4),
+        "value_usdc": None if value_usdc is None else round(value_usdc, 4),
+        "valuation": "unpriced" if value_usdc is None else "priced",
         "open_cow_orders": open_cow_orders(),
         "allowances": allowance_audit(),
         "autopilot": autopilot_alive(),
@@ -311,16 +322,17 @@ def build() -> dict:
             seed = sum(float(p.get("entry_usdc") or 0) for p in st.get("positions", []))
         except Exception:
             seed = 0.0
-    hwm = max(float(prev.get("hwm_usdc") or 0.0), seed, value_usdc)
+    hwm = max(float(prev.get("hwm_usdc") or 0.0), seed, value_usdc or 0.0)
     # A capital sweep to K empties the book on purpose; without a rebase every later heartbeat
     # reports a ~-100% drawdown and the watchdog cries wolf. Set AF_HWM_REBASE=1 once, with the
     # reason recorded in the heartbeat, right after a sweep.
     if os.environ.get("AF_HWM_REBASE") == "1":
         hb["hwm_rebased_from"] = round(float(prev.get("hwm_usdc") or 0.0), 4)
         hb["hwm_rebase_reason"] = os.environ.get("AF_HWM_REBASE_REASON", "manual rebase")
-        hwm = value_usdc
+        hwm = value_usdc or 0.0
     hb["hwm_usdc"] = round(hwm, 4)
-    hb["drawdown_pct"] = round((value_usdc - hwm) / hwm * 100, 2) if hwm > 0 else 0.0
+    hb["drawdown_pct"] = (round((value_usdc - hwm) / hwm * 100, 2)
+                          if (value_usdc is not None and hwm > 0) else None)
     return hb
 
 
