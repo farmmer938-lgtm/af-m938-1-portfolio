@@ -15,9 +15,37 @@ from pathlib import Path
 BRAIN = Path(__file__).resolve().parent.parent
 INCIDENTS = BRAIN / "artifacts" / "incidents"
 TOKENS = {"DEGEN": "0x4ed4e862860bed51a9570b96d89af5e1b0efefed"}
+DECIMALS = {"0x4ed4e862860bed51a9570b96d89af5e1b0efefed": 18}
 
 
-def untracked_holdings(addr: str) -> dict | None:
+def untracked_holdings(addr: str, reader=None) -> dict | None:
+    """What the wallet holds beyond the tracked positions.
+
+    Chain first: a balance is a fact, so the book is priced correctly even on a machine that has
+    never seen the incident record (the public runner had none, valued K's 9,824 DEGEN at zero and
+    alarmed a fabricated -100% drawdown every 15 minutes on 2026-12-22). The incident record still
+    supplies the policy and the history.
+    """
+    incident = _incident_record(addr)
+    if reader is not None:
+        on_chain = {}
+        for sym, token in TOKENS.items():
+            try:
+                units = float(reader(token, DECIMALS.get(token, 18)) or 0)
+            except Exception:  # noqa: BLE001 - an unreadable balance is unknown, not zero
+                continue
+            if units > 0:
+                on_chain[sym] = units
+        if on_chain:
+            return {"incident": (incident or {}).get("incident", "chain"),
+                    "holdings": on_chain,
+                    "policy": (incident or {}).get("policy", "untracked")}
+    if incident:
+        return incident
+    return None
+
+
+def _incident_record(addr: str) -> dict | None:
     """Chain-sourced units from an incident record, never a guess."""
     if not INCIDENTS.is_dir():
         return None
