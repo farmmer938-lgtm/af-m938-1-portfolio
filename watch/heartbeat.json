@@ -1,6 +1,6 @@
 {
- "at": "2026-12-23T01:21:11Z",
- "epoch": 1797988871,
+ "at": "2026-12-23T01:35:58Z",
+ "epoch": 1797989758,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -25,7 +25,7 @@
   ]
  },
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1525.2,
+ "eth_price_usd": 1520.82,
  "value_usdc": 4.7934,
  "valuation": "priced",
  "open_cow_orders": {
@@ -38,24 +38,20 @@
   "WETH": 0
  },
  "autopilot": {
-  "pidfile": "/workspace/.af-portfolio.pid",
-  "pid": 4645,
-  "alive": true,
-  "key_file_present": true
+  "applicable": false,
+  "executor": "github-actions",
+  "note": "no local loop; judged by next_expected_epoch"
  },
  "pnl": {
-  "realized_usdc": 0.536156,
+  "realized_usdc": 0,
   "open_usdc": 0,
-  "net_usdc": 0.536156,
-  "closed_trades": 3,
-  "exit_reasons": {
-   "take_profit": 2,
-   "stop_loss": 1
-  }
+  "net_usdc": 0,
+  "closed_trades": 0,
+  "exit_reasons": {}
  },
- "executor": "pod",
- "cadence_min": 360,
- "next_expected_epoch": 1798010472,
+ "executor": "github-actions",
+ "cadence_min": 180,
+ "next_expected_epoch": 1798000559,
  "hwm_usdc": 4.8141,
  "drawdown_pct": -0.43
 }
