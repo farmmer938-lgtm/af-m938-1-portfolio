@@ -109,6 +109,20 @@ def paid_by(payer, min_degen, hours=168):
             "transfers": [{**t, "at": _ts(t["block"])} for t in got]}
 
 
+def address_flow(addr, hours=168):
+    """What one wallet did in DEGEN: in, out, counterparties. This is what a buyer cannot get
+    from the public brief -- it is their own address, read the same way."""
+    ins = transfers(hours, to_addr=addr)
+    outs = transfers(hours, frm_addr=addr)
+    return {"address": addr, "window_hours": hours,
+            "in_degen": round(sum(t["degen"] for t in ins), 4),
+            "out_degen": round(sum(t["degen"] for t in outs), 4),
+            "in_count": len(ins), "out_count": len(outs),
+            "counterparties": len({t["from"] for t in ins} | {t["to"] for t in outs}),
+            "largest_in": max((t["degen"] for t in ins), default=0.0),
+            "largest_out": max((t["degen"] for t in outs), default=0.0)}
+
+
 def _ts(block):
     try:
         b = rpc("eth_getBlockByNumber", [hex(block), False])
