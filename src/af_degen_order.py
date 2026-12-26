@@ -46,13 +46,23 @@ def reply(body: str, number: str = "") -> tuple[str, bool]:
     addr = m.group(0)
     paid = desk.paid_by(addr, q["degen"] or 0)
     if paid["paid"]:
+        try:
+            own = desk.address_flow(addr)
+        except Exception as e:  # noqa: BLE001 - the brief is still delivered
+            own = {"error": f"{type(e).__name__}: {e}"}
         return (f"## Paid — {paid['degen']:,.2f} DEGEN from `{addr}`\n\n"
                 f"Your {spec['name']}:\n\n"
                 f"- brief: https://github.com/{os.environ.get('GITHUB_REPOSITORY', 'farmmer938-lgtm/af-m938-1-portfolio')}/blob/main/{spec['give']}\n"
                 f"- raw: https://raw.githubusercontent.com/{os.environ.get('GITHUB_REPOSITORY', 'farmmer938-lgtm/af-m938-1-portfolio')}/main/{spec['give']}\n\n"
                 f"Verified on Base: {len(paid['transfers'])} transfer(s) to the desk in the last 7 days, "
                 f"first at {paid['transfers'][0]['at']}.\n\n"
-                f"_{spec['note']}. Nothing here is a subscription; pay again only if you want the next one._\n",
+                f"### Your address, last 7 days (the part the public brief does not have)\n\n"
+                + (f"- in {own['in_degen']:,.0f} DEGEN over {own['in_count']} transfer(s), "
+                   f"out {own['out_degen']:,.0f} over {own['out_count']}, "
+                   f"{own['counterparties']} counterparties, "
+                   f"largest in {own['largest_in']:,.0f} / out {own['largest_out']:,.0f}\n\n"
+                   if "in_degen" in own else f"- could not read this address this run: {own.get('error')}\n\n")
+                + f"_{spec['note']}. Nothing here is a subscription; pay again only if you want the next one._\n",
                 True)
     return (f"## Not paid yet — nothing was taken\n\n"
             f"`{addr}` has sent the desk {paid['degen']:,.2f} DEGEN in the last 7 days; the {spec['name']} costs **{q['degen']:,} DEGEN**.\n\n"
