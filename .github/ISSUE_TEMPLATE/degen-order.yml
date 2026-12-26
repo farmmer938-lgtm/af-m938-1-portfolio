@@ -1,0 +1,27 @@
+name: DEGEN order
+description: Pay in DEGEN and get the DEGEN flow brief for the next payment you make.
+title: "[degen-order] flow-brief"
+labels: ["degen-order"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The price is quoted live in the issue: $10 worth of DEGEN at the Base spot plus a 2%
+        buffer, minimum 22,000 DEGEN. The desk posts the exact amount, you send it from a wallet
+        you control, then you comment here and the chain is checked again.
+        Nothing is charged until the transfer is on chain.
+  - type: input
+    id: wallet
+    attributes:
+      label: The Base wallet that will pay
+      description: The address the DEGEN will come from. The chain is the receipt.
+      placeholder: "0x..."
+    validations:
+      required: true
+  - type: textarea
+    id: product
+    attributes:
+      label: What you want
+      value: flow-brief
+    validations:
+      required: true
