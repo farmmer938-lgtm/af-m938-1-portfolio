@@ -1,9 +1,9 @@
-# DEGEN flow — 24 h ending 2026-12-26 10:42 UTC
+# DEGEN flow — 24 h ending 2026-12-26 10:44 UTC
 
-- spot **$0.000465** · deepest pool **$285,622** · Base DEX volume 24 h **$22,719**
+- spot **$0.000464** · deepest pool **$285,531** · Base DEX volume 24 h **$22,038**
 - on-chain transfers **133** (44 senders → 73 recipients)
-- moved **26,223,320 DEGEN** ≈ $12,181
-- median transfer **$3.92** · p90 **$49.77**
+- moved **26,223,320 DEGEN** ≈ $12,178
+- median transfer **$3.92** · p90 **$49.76**
 
 ## Top recipients
 

@@ -1,10 +1,10 @@
 {
- "at": "2026-12-26T10:42:03.650765+00:00",
+ "at": "2026-12-26T10:44:00.850328+00:00",
  "hours": 24,
  "market": {
-  "price_usd": 0.0004645,
-  "liquidity_usd": 285621.65,
-  "volume_24h_usd": 22718.609999999997,
+  "price_usd": 0.0004644,
+  "liquidity_usd": 285530.98,
+  "volume_24h_usd": 22038.14,
   "pools": [
    "0xc9034c3E7F58003E6ae0C8438e7c8f4598d5ACAA",
    "0x2C4909355b0C036840819484c3A882A95659aBf3",
@@ -43,9 +43,9 @@
   "unique_senders": 44,
   "unique_recipients": 73,
   "units": 26223319.84,
-  "usd": 12180.73,
+  "usd": 12178.11,
   "median_usd": 3.92,
-  "p90_usd": 49.77,
+  "p90_usd": 49.76,
   "pool_units": 0,
   "top_recipients": [
    {
