@@ -1,0 +1,61 @@
+name: DEGEN desk
+# The desk is a public page plus this workflow: a stranger sends DEGEN on Base, opens an order
+# issue, and the chain answers. No server, no secret, no human -- GitHub Actions on a public repo
+# is the one always-on rail AF can run at zero cost.
+on:
+  issues:
+    types: [opened, edited, labeled]
+  workflow_dispatch:
+  schedule:
+    - cron: "20 3 * * *"   # refresh the public brief; the issue trigger is what a buyer relies on
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: degen-desk
+  cancel-in-progress: false
+
+jobs:
+  desk:
+    if: github.event_name != 'issues' || contains(join(github.event.issue.labels.*.name, ','), 'degen-order')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read the flow (public brief)
+        run: python3 src/af_degen_pay.py --flow --hours 24 --write degen/brief
+
+      - name: Commit the brief only when it changed
+        run: |
+          git config user.name "af-degen-desk"
+          git config user.email "af-degen-desk@users.noreply.github.com"
+          git add degen/brief.md degen/brief.json
+          if git diff --cached --quiet; then
+            echo "brief unchanged"
+          else
+            git commit -m "degen: brief $(date -u +%FT%TZ) [skip ci]"
+            git push
+          fi
+
+      - name: Answer the order
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set +e
+          python3 src/af_degen_order.py --out /tmp/reply.md
+          rc=$?
+          gh issue comment "$NUMBER" --body-file /tmp/reply.md
+          if [ "$rc" = "0" ]; then
+            gh issue edit "$NUMBER" --add-label paid-in-degen
+            gh issue close "$NUMBER" --reason completed
+          fi
+          exit 0
