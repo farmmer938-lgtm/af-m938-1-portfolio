@@ -28,21 +28,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Read the flow (public brief)
-        run: python3 src/af_degen_pay.py --flow --hours 24 --write degen/brief
-
-      - name: Commit the brief only when it changed
-        run: |
-          git config user.name "af-degen-desk"
-          git config user.email "af-degen-desk@users.noreply.github.com"
-          git add degen/brief.md degen/brief.json
-          if git diff --cached --quiet; then
-            echo "brief unchanged"
-          else
-            git commit -m "degen: brief $(date -u +%FT%TZ) [skip ci]"
-            git push
-          fi
-
+      # A buyer's answer goes first: it must not depend on the brief refresh below, which races
+      # with other jobs pushing to main.
       - name: Answer the order
         if: github.event_name == 'issues'
         env:
@@ -58,4 +45,25 @@ jobs:
             gh issue edit "$NUMBER" --add-label paid-in-degen
             gh issue close "$NUMBER" --reason completed
           fi
+          exit 0
+
+      - name: Read the flow (public brief)
+        run: python3 src/af_degen_pay.py --flow --hours 24 --write degen/brief
+
+      - name: Commit the brief only when it changed
+        continue-on-error: true   # the brief is a nicety; the order answer above is the product
+        run: |
+          git config user.name "af-degen-desk"
+          git config user.email "af-degen-desk@users.noreply.github.com"
+          git add degen/brief.md degen/brief.json
+          if git diff --cached --quiet; then
+            echo "brief unchanged"; exit 0
+          fi
+          git commit -m "degen: brief $(date -u +%FT%TZ) [skip ci]"
+          for i in 1 2 3 4; do
+            if git push; then echo "pushed on try $i"; exit 0; fi
+            git pull --rebase --autostash origin main || { git rebase --abort || true; }
+            sleep 5
+          done
+          echo "::warning::brief commit lost the race with another job; the next run will commit it"
           exit 0
