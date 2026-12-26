@@ -1,10 +1,10 @@
 {
- "at": "2026-12-26T10:44:00.850328+00:00",
+ "at": "2026-12-26T10:47:56.483886+00:00",
  "hours": 24,
  "market": {
   "price_usd": 0.0004644,
   "liquidity_usd": 285530.98,
-  "volume_24h_usd": 22038.14,
+  "volume_24h_usd": 21935.54,
   "pools": [
    "0xc9034c3E7F58003E6ae0C8438e7c8f4598d5ACAA",
    "0x2C4909355b0C036840819484c3A882A95659aBf3",
@@ -39,13 +39,13 @@
   ]
  },
  "summary": {
-  "transfers": 133,
+  "transfers": 125,
   "unique_senders": 44,
-  "unique_recipients": 73,
-  "units": 26223319.84,
-  "usd": 12178.11,
-  "median_usd": 3.92,
-  "p90_usd": 49.76,
+  "unique_recipients": 69,
+  "units": 25773410.89,
+  "usd": 11969.17,
+  "median_usd": 2.34,
+  "p90_usd": 35.74,
   "pool_units": 0,
   "top_recipients": [
    {
@@ -58,15 +58,15 @@
    },
    {
     "addr": "0x836b336fca26913176efc45a5a6e5e72cd7bd13b",
-    "degen": 1155918.0
-   },
-   {
-    "addr": "0x7130a552999c7e2cae6b38f9336e90c457abd47d",
-    "degen": 1006016.0
+    "degen": 1005958.0
    },
    {
     "addr": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
     "degen": 972489.0
+   },
+   {
+    "addr": "0xc9034c3e7f58003e6ae0c8438e7c8f4598d5acaa",
+    "degen": 875140.0
    }
   ]
  }
