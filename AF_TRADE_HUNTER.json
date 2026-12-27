@@ -1,15 +1,15 @@
 {
- "at": "2026-12-27T05:26:19Z",
+ "at": "2026-12-27T06:12:50Z",
  "mode": "meanrev",
  "scanned": 0,
  "raw_pools": 106,
  "gate_fails": {
   "thin_pool": 194,
-  "no_dip": 143,
+  "no_dip": 142,
   "quote_as_base": 57,
-  "too_deep": 5,
   "stagnant": 4,
-  "already_bouncing": 1
+  "too_deep": 4,
+  "already_bouncing": 2
  },
  "verified": 0,
  "pick": null,
@@ -17,6 +17,6 @@
  "notional_usdc": 0.0,
  "book_usdc": 0.0,
  "target_gain_pct": 3.5,
- "secs": 188.4,
+ "secs": 217.6,
  "note": "no candidate cleared the gates (raw pools seen: 106) \u2014 honest no-trade"
 }
