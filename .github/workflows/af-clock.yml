@@ -1,0 +1,62 @@
+name: AF Clock (public timer + dead-man)
+
+# K's decision 2026-12-29: the private brain's Actions minutes are gone, so a clock that lived
+# inside it died with zero steps (AF Pulse: 12/12 red, run 52579774591 and siblings, while the pod
+# was alive). Public repos keep free standard runners, so the timer lives here.
+#
+# This repo is a TIMER AND WATCHDOG ONLY. It holds no secret, no brain code and no brain state:
+# it reads watch/heartbeat.json (already public, refreshed by the pod) and writes clock/af_clock.json
+# (a timestamp and a verdict). Nothing is copied out of farmmer938-lgtm/AX_MASTER_BRAIN.
+#
+# Exit 3 = the pod is silent beyond the 90-minute budget, which is a real alarm; the tick is
+# committed either way so the next gap can be measured.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: af-clock
+  cancel-in-progress: false
+
+jobs:
+  clock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prove the clock's own guards still bite
+        run: python3 scripts/test_af_clock.py
+      - name: Judge the pod and record the tick
+        id: tick
+        run: |
+          set +e
+          python3 scripts/af_clock.py
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Commit the tick
+        if: always()
+        run: |
+          git config user.name "af-clock"
+          git config user.email "af-clock@users.noreply.github.com"
+          git add clock/af_clock.json
+          if git diff --cached --quiet; then echo "no tick change"; exit 0; fi
+          git commit -m "clock: tick $(date -u +%FT%TZ)"
+          for i in 1 2 3; do
+            git -c pull.rebase=false pull --no-edit origin main || true
+            git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "could not push the tick" >&2
+          exit 1
+      - name: Fail when the pod is asleep
+        if: steps.tick.outputs.code != '0'
+        run: |
+          echo "af_clock exited ${{ steps.tick.outputs.code }} -- AF is asleep or the heartbeat is unreadable" >&2
+          exit 1
