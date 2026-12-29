@@ -55,7 +55,14 @@ jobs:
           import datetime, json, os, time, urllib.request
           hb = json.load(open("watch/heartbeat.json"))
           late_min = (time.time() - float(hb.get("next_expected_epoch") or 0)) / 60
-          print(f"next beat was due {late_min:.0f} min ago")
+          # A negative late_min means the next beat is NOT due yet. The old line printed
+          # "next beat was due -146 min ago", which reads as a 2.4-hour hole in a healthy chain
+          # and sent an audit chasing a gap that did not exist (measured 2026-12-29: the pod beat
+          # was 33.7 min old and AWAKE while the message claimed it was late).
+          if late_min < 0:
+              print(f"next beat is due in {-late_min:.0f} min -- not overdue")
+          else:
+              print(f"next beat was due {late_min:.0f} min ago")
           if late_min < 20:
               raise SystemExit(0)
           repo, tok = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
@@ -84,7 +91,9 @@ jobs:
         timeout-minutes: 20
         run: |
           sleep 840
-          curl -sS --max-time 30 --connect-timeout 10 --retry 2 --retry-delay 5 -X POST \
+          # --fail: a rejected dispatch used to exit 0, so a broken chain looked like a chained
+          # run and the watch went quiet until the next cron fire.
+          curl -sS --fail --max-time 30 --connect-timeout 10 --retry 2 --retry-delay 5 -X POST \
             -H "Authorization: Bearer ${{ github.token }}" \
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/${{ github.repository }}/actions/workflows/af-trade-watch.yml/dispatches \
