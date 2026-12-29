@@ -26,7 +26,9 @@ concurrency:
 jobs:
   clock:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    # The chain step sleeps 800 s, so an 8-minute job timeout cancelled the first chained run at
+    # the end of its sleep (measured 2026-12-29: run 52589749306 -> cancelled, no next tick).
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
