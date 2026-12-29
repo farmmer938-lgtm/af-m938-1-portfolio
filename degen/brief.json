@@ -1,10 +1,10 @@
 {
- "at": "2026-12-28T11:35:25.380341+00:00",
+ "at": "2026-12-29T11:01:48.222928+00:00",
  "hours": 24,
  "market": {
-  "price_usd": 0.0004194,
-  "liquidity_usd": 267772.31,
-  "volume_24h_usd": 39243.81,
+  "price_usd": 0.0004294,
+  "liquidity_usd": 251744.69,
+  "volume_24h_usd": 18347.510000000002,
   "pools": [
    "0xc9034c3E7F58003E6ae0C8438e7c8f4598d5ACAA",
    "0x2C4909355b0C036840819484c3A882A95659aBf3",
@@ -12,61 +12,61 @@
    "0xee381526b93d418077a9d1b9c9b495a3d135410af9a58bc2a5f512fb7b61cbf7",
    "0xd57be5f05a6b382eb6ea8867dae4c18684fa1a8e2782ebb2d494a15bf11cc32e",
    "0x637ad8d2611d3efE2ef41fdBb40b9F21AbAF9585",
-   "0x0cA6485b7e9cF814A3Fd09d81672B07323535b64",
    "0xa29180D0168f36427Ce889810ca07dF2922c7991",
    "0x152375ed731bD67717Fe3A12f62a9A2a27f46400",
    "0x629b51E5d5d8f29da84857Eeb899c080816fBfc8",
    "0x76431A0C757CF5450c3fed304d9bb6Bb2a601Bac",
    "0x0cC3150056fF3fA2e70bE77D25fE9EC33D12a437",
-   "0x97ae4969b26a289450a4f7bfa08c57cbceffe4c28e7ed0ff85777de04f4bc4e7",
+   "0x54D281c7cc029a9Dd71F9ACb7487dd95B1EecF5a",
    "0xe7c22c22Be0ba467AD5a32F607112e10d89778af",
+   "0x3344A9D9A2887a6837Dcf9384967a5bd419e27f2",
    "0xd64a19ba768fF2B911aF217b0c325Cf745d61432",
    "0xc01162ED99a018D02b8a12f4712B0b9b87a9852F",
-   "0x8AEE41271e6b368ad038e9648001870f370b6754",
-   "0xf9827806bfaccf9262852f0fcd95b270ad3bafcaf9660c82a07d400c53cda30f",
    "0x7C327d692B72f60b28AecEDbcC1BA784712fE7b2",
+   "0xf9827806bfaccf9262852f0fcd95b270ad3bafcaf9660c82a07d400c53cda30f",
    "0xc2A9bB7Ec2b8d6e641DB07c2D5C20E56cA3c7F0B",
-   "0xbbd2e7107b01f972d233251d6083cec279b05799c860703d424a8c5f699d8132",
    "0x6E6F3D27F3311b20F05E77f0F70d6E5a636F610C",
    "0xB0037FfFfFB6E514F88458Bc698102865bCa910A",
-   "0x1281769c87c71BfC2613259C4beA97670E04C4a4",
+   "0x4954451cfF8ef27A7D634aC6b29AFE1E37f742dC",
    "0xAd17A0FD4952E157B8126760dced78c6e0D6Dc5C",
-   "0xFa98B3C0526C9bf96787e5797e87910f1175af0F",
    "0xc18FD7b39FA953AF48b52E7B5044179c70b14Bfe",
    "0x08f900EdA65F2cCb273a840694A034aCc921C1F5",
-   "0x1FC71e828c52493F0e2C7a11Da15E6463BF3C701",
-   "0xbce744c473e1445751b8e60050f2af2a3e18393659150c14ea2a42bf659d77ac"
+   "0xCBceb0b6bb2617085D8DFeb45112048F7076a200",
+   "0xbce744c473e1445751b8e60050f2af2a3e18393659150c14ea2a42bf659d77ac",
+   "0xdc3b4b25a8422039b683a7ec006cdd2cdc632e42606e8de30c24577d125d7a5a",
+   "0xd01a51e5afaf5befd4411752821b71138dec6a687a86b97e34aae8e980772b47",
+   "0x057d13Ea2E7E055e5342168a9C9aE22e217690a8"
   ]
  },
  "summary": {
-  "transfers": 317,
-  "unique_senders": 78,
-  "unique_recipients": 124,
-  "units": 171351340.46,
-  "usd": 71864.75,
-  "median_usd": 1.85,
-  "p90_usd": 189.45,
+  "transfers": 139,
+  "unique_senders": 51,
+  "unique_recipients": 68,
+  "units": 33527039.75,
+  "usd": 14396.51,
+  "median_usd": 0.96,
+  "p90_usd": 99.91,
   "pool_units": 0,
   "top_recipients": [
    {
+    "addr": "0xc8802feab2fafb48b7d1ade77e197002c210f391",
+    "degen": 16807749.0
+   },
+   {
+    "addr": "0xfd4fa5533e236037088adebb9b1b2ff2672f442e",
+    "degen": 4169951.0
+   },
+   {
+    "addr": "0x1bd520fc814f66169d2defe741decbeaf04614a9",
+    "degen": 3905226.0
+   },
+   {
     "addr": "0xc9034c3e7f58003e6ae0c8438e7c8f4598d5acaa",
-    "degen": 67548848.0
+    "degen": 1741247.0
    },
    {
-    "addr": "0x182db467327f1dafb82f87102baca028fffbd2b0",
-    "degen": 60113704.0
-   },
-   {
-    "addr": "0x50473b7472d132f4d438e059e8283b4ad65c27fd",
-    "degen": 4200663.0
-   },
-   {
-    "addr": "0x91dca37856240e5e1906222ec79278b16420dc92",
-    "degen": 4200663.0
-   },
-   {
-    "addr": "0xa0a5c0455cda5ced1bddddc98b511eac2b71326a",
-    "degen": 3176585.0
+    "addr": "0x7d27cdfbfcc878f7e7349e216d44204bfd2afd55",
+    "degen": 1213350.0
    }
   ]
  }
