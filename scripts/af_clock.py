@@ -29,9 +29,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLOCK = ROOT / "clock" / "af_clock.json"
 HEARTBEAT = ROOT / "watch" / "heartbeat.json"
-# The pod refreshes its heartbeat on its own beat and the trade watch reports CRITICAL at 90
-# minutes; the clock borrows that published number instead of inventing a second one.
+# The pod publishes its own next promise (`next_expected_epoch` = last beat + its cadence, 3.0 h
+# measured on 2026-12-29). Judging the age against a fixed 90 minutes called a healthy pod asleep
+# for 90 of every 180 minutes -- the same "monitor that guesses its own threshold cries wolf"
+# defect the brain already paid for once. So the pod's own promise decides, with the 20-minute
+# grace the trade watch already uses before it hunts. BUDGET_MIN is only the fallback for a
+# heartbeat that carries no promise at all.
 BUDGET_MIN = 90.0
+GRACE_MIN = 20.0
 
 
 def now_iso() -> str:
@@ -63,11 +68,16 @@ def read_heartbeat() -> tuple[dict | None, str]:
 
 
 def judge(hb: dict) -> tuple[int, float]:
+    """(exit code, overdue minutes). Overdue is measured against the pod's own promise."""
     epoch = float(hb.get("epoch") or 0)
     if not epoch:
         return 5, -1.0
-    age_min = (time.time() - epoch) / 60
-    return (0 if age_min <= BUDGET_MIN else 3), age_min
+    due = float(hb.get("next_expected_epoch") or 0)
+    if due:
+        overdue = (time.time() - due) / 60
+        return (3 if overdue > GRACE_MIN else 0), overdue
+    overdue = (time.time() - epoch) / 60 - BUDGET_MIN
+    return (3 if overdue > 0 else 0), overdue
 
 
 def show() -> int:
@@ -75,14 +85,14 @@ def show() -> int:
     if hb is None:
         print(f"BLOCKED: cannot read the pod heartbeat ({why})", file=sys.stderr)
         return 5
-    rc, age = judge(hb)
+    rc, overdue = judge(hb)
     if rc == 5:
         print("BLOCKED: the heartbeat has no epoch", file=sys.stderr)
         return 5
-    print(f"pod beat {age:.0f} min old, budget {BUDGET_MIN:.0f} min -> "
+    print(f"pod beat {overdue:+.0f} min vs its own promise (grace {GRACE_MIN:.0f}) -> "
           f"{'AWAKE' if rc == 0 else 'ASLEEP'}")
     if rc:
-        print(f"ASLEEP: the pod has not beaten for {age:.0f} min", file=sys.stderr)
+        print(f"ASLEEP: the pod is {overdue:.0f} min past the beat it promised", file=sys.stderr)
     return rc
 
 
@@ -97,16 +107,16 @@ def record() -> int:
         except ValueError:
             corrupt = True
     hb, why = read_heartbeat()
-    rc, age = judge(hb) if hb is not None else (5, -1.0)
+    rc, overdue = judge(hb) if hb is not None else (5, -1.0)
     doc = {"at": at, "epoch": int(time.time()), "gap_since_previous_h": gap_h,
            "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
            "event": os.environ.get("GITHUB_EVENT_NAME", "local"),
-           "pod_heartbeat_age_min": round(age, 1) if age >= 0 else None,
-           "budget_min": BUDGET_MIN,
+           "pod_overdue_min": round(overdue, 1) if overdue != -1.0 else None,
+           "grace_min": GRACE_MIN,
            "verdict": {0: "AWAKE", 3: "ASLEEP", 5: "BLOCKED"}[rc]}
     CLOCK.parent.mkdir(parents=True, exist_ok=True)
     CLOCK.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
-    print(f"clock {at} event={doc['event']} gap={gap_h}h pod_age={doc['pod_heartbeat_age_min']}min "
+    print(f"clock {at} event={doc['event']} gap={gap_h}h pod_overdue={doc['pod_overdue_min']}min "
           f"verdict={doc['verdict']}")
     if corrupt:
         print("BLOCKED: the previous clock file was unreadable -- the gap cannot be measured",
@@ -116,8 +126,8 @@ def record() -> int:
         print(f"BLOCKED: cannot read the pod heartbeat ({why})", file=sys.stderr)
         return 5
     if rc == 3:
-        print(f"ASLEEP: the pod has not beaten for {age:.0f} min, beyond the {BUDGET_MIN:.0f} min budget",
-              file=sys.stderr)
+        print(f"ASLEEP: the pod is {overdue:.0f} min past the beat it promised "
+              f"(grace {GRACE_MIN:.0f} min)", file=sys.stderr)
     return rc
 
 
