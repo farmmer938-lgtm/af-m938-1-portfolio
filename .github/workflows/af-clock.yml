@@ -55,6 +55,20 @@ jobs:
           done
           echo "could not push the tick" >&2
           exit 1
+      - name: Chain the next tick
+        if: always()
+        timeout-minutes: 20
+        run: |
+          # Measured 2026-12-29: the 18:45 fire of this cron never appeared (GitHub's scheduler
+          # drops most fires -- the brain measured 3.0 runs/day from a 30-minute cron). A timer
+          # that only waits for cron is not a timer, so each tick arms the next one; the cron stays
+          # as the re-arm after a break, and concurrency keeps at most one run pending.
+          sleep 800
+          curl -sS --fail --max-time 30 --connect-timeout 10 --retry 2 --retry-delay 5 -X POST \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${{ github.repository }}/actions/workflows/af-clock.yml/dispatches \
+            -d '{"ref":"main"}'
       - name: Fail when the pod is asleep
         if: steps.tick.outputs.code != '0'
         run: |
