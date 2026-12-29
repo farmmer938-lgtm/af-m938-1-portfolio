@@ -1,6 +1,6 @@
 {
- "at": "2026-12-29T21:03:57Z",
- "epoch": 1798578237,
+ "at": "2026-12-29T23:54:33Z",
+ "epoch": 1798588473,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -13,20 +13,20 @@
  "long_holds": {
   "policy": "hold_long",
   "incident": "2026-12-19_external_7702_swap.json",
-  "value_usdc": 4.1224,
+  "value_usdc": 4.1411,
   "detail": [
    {
     "symbol": "DEGEN",
     "units": 9824.616746939011,
-    "usd": 4.1224,
-    "price_usd": 0.0004196,
+    "usd": 4.1411,
+    "price_usd": 0.0004215,
     "source": "dexscreener"
    }
   ]
  },
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1533.13,
- "value_usdc": 4.1224,
+ "eth_price_usd": 1535.64,
+ "value_usdc": 4.1411,
  "valuation": "priced",
  "open_cow_orders": {
   "ok": true,
@@ -51,7 +51,7 @@
  },
  "executor": "github-actions",
  "cadence_min": 180,
- "next_expected_epoch": 1798589038,
+ "next_expected_epoch": 1798599273,
  "hwm_usdc": 4.2354,
- "drawdown_pct": -2.67
+ "drawdown_pct": -2.23
 }
