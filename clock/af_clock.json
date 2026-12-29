@@ -1,0 +1,10 @@
+{
+ "at": "2026-12-29T18:29:35+00:00",
+ "epoch": 1798568975,
+ "gap_since_previous_h": null,
+ "run_id": "local",
+ "event": "local",
+ "pod_heartbeat_age_min": 57.2,
+ "budget_min": 90.0,
+ "verdict": "AWAKE"
+}
