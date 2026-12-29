@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # the chain step dispatches this same workflow; without it the API answers 403
 
 concurrency:
   group: af-clock
