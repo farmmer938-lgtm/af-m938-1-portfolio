@@ -1,10 +1,10 @@
 {
- "at": "2026-12-30T09:14:10+00:00",
- "epoch": 1798622050,
+ "at": "2026-12-30T09:27:45+00:00",
+ "epoch": 1798622865,
  "gap_since_previous_h": 0.23,
- "run_id": "52718984135",
+ "run_id": "52721168192",
  "event": "workflow_dispatch",
- "pod_overdue_min": -46.8,
+ "pod_overdue_min": -33.2,
  "grace_min": 20.0,
  "verdict": "AWAKE"
 }
