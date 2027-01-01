@@ -1,6 +1,6 @@
 {
- "at": "2026-12-31T23:52:32Z",
- "epoch": 1798761152,
+ "at": "2027-01-01T03:06:47Z",
+ "epoch": 1798772807,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -13,20 +13,39 @@
  "long_holds": {
   "policy": "hold_long",
   "incident": "2026-12-19_external_7702_swap.json",
-  "value_usdc": 3.9701,
+  "value_usdc": 3.9711,
   "detail": [
    {
     "symbol": "DEGEN",
     "units": 9824.616746939011,
-    "usd": 3.9701,
-    "price_usd": 0.0004041,
+    "usd": 3.9711,
+    "price_usd": 0.0004042,
     "source": "dexscreener"
    }
-  ]
+  ],
+  "exit": {
+   "at": "2027-01-01T03:06:47Z",
+   "epoch": 1798772807,
+   "symbol": "DEGEN",
+   "units": 9824.616746939011,
+   "policy": "hold_long + K 2026-12-29: monitor it and take the profit when it is worth taking",
+   "mark_note": "the verdict uses the router quote, not the dexscreener mark",
+   "executable": false,
+   "executable_why": "the holding sits in K's wallet 0xF007...2303; AF holds no key for it and the account carries an EIP-7702 delegation, so AF signals the exit and K (or a funded AF wallet, after the DEGEN is moved) executes it",
+   "state": "HOLD",
+   "exit_usdc": 3.7916,
+   "basis_usdc": 4.932814,
+   "gas_usd": 0.01,
+   "net_usdc": -1.1512,
+   "net_pct": -23.34,
+   "target_pct": 3.5,
+   "break_even_usdc": 4.9428,
+   "target_usdc": 5.1158
+  }
  },
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1596.34,
- "value_usdc": 3.9701,
+ "eth_price_usd": 1593.42,
+ "value_usdc": 3.9711,
  "valuation": "priced",
  "open_cow_orders": {
   "ok": true,
@@ -38,20 +57,25 @@
   "WETH": 0
  },
  "autopilot": {
-  "applicable": false,
-  "executor": "github-actions",
-  "note": "no local loop; judged by next_expected_epoch"
+  "pidfile": "/workspace/.af-portfolio.pid",
+  "pid": 647,
+  "alive": false,
+  "key_file_present": true
  },
  "pnl": {
-  "realized_usdc": 0,
+  "realized_usdc": 0.536156,
   "open_usdc": 0,
-  "net_usdc": 0,
-  "closed_trades": 0,
-  "exit_reasons": {}
+  "net_usdc": 0.536156,
+  "closed_trades": 3,
+  "exit_reasons": {
+   "take_profit": 2,
+   "stop_loss": 1
+  }
  },
- "executor": "github-actions",
- "cadence_min": 180,
- "next_expected_epoch": 1798771954,
- "hwm_usdc": 4.2462,
- "drawdown_pct": -6.5
+ "executor": "pod",
+ "cadence_min": 360,
+ "next_expected_epoch": 1798794407,
+ "hwm_usdc": 4.2354,
+ "drawdown_pct": -6.24,
+ "published": "sandbox 2027-01-01 (exit rule added)"
 }
