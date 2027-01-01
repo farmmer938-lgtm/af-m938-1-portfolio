@@ -1,6 +1,6 @@
 {
- "at": "2027-01-01T04:16:56Z",
- "epoch": 1798777016,
+ "at": "2027-01-01T04:17:34Z",
+ "epoch": 1798777054,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -10,39 +10,9 @@
  },
  "positions": [],
  "positions_value_usdc": 0.0,
- "long_holds": {
-  "policy": "hold_long",
-  "incident": "2026-12-19_external_7702_swap.json",
-  "value_usdc": 0.0,
-  "detail": [
-   {
-    "symbol": "DEGEN",
-    "units": 7.0441e-14,
-    "usd": 0.0,
-    "price_usd": 0.0004025,
-    "source": "dexscreener"
-   }
-  ],
-  "exit": {
-   "at": "2027-01-01T04:16:56Z",
-   "epoch": 1798777016,
-   "symbol": "DEGEN",
-   "units": 0.0,
-   "state": "FLAT",
-   "reason": "no DEGEN held; the long hold was exited 2027-01-01",
-   "executable": true,
-   "executable_why": "signed with K's own key from secrets_backup/wallet.key.enc, in K's wallet 0xF007...2303 (K's instruction 2026-12-29; first swap 0a5fd4e3...)",
-   "exit_usdc": null,
-   "basis_usdc": null,
-   "net_usdc": null,
-   "net_pct": null,
-   "target_pct": 3.5,
-   "break_even_usdc": null,
-   "target_usdc": null
-  }
- },
+ "long_holds": null,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1590.5,
+ "eth_price_usd": 1590.25,
  "value_usdc": 3.9483,
  "valuation": "priced",
  "open_cow_orders": {
@@ -72,8 +42,8 @@
  },
  "executor": "pod",
  "cadence_min": 360,
- "next_expected_epoch": 1798798617,
+ "next_expected_epoch": 1798798654,
  "hwm_usdc": 4.2354,
  "drawdown_pct": -6.78,
- "published": "pod 2027-01-01 (DEGEN hold exited, book is cash)"
+ "published": "pod 2027-01-01 (DEGEN exited, book is cash 3.9483 USDC)"
 }
