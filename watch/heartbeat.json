@@ -1,51 +1,51 @@
 {
- "at": "2027-01-01T03:06:47Z",
- "epoch": 1798772807,
+ "at": "2027-01-01T04:03:39Z",
+ "epoch": 1798776219,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
-  "usdc": 0.0,
+  "usdc": 0.040408,
   "weth": 0.0,
-  "eth": 0.0
+  "eth": 1.883e-05
  },
  "positions": [],
  "positions_value_usdc": 0.0,
  "long_holds": {
   "policy": "hold_long",
   "incident": "2026-12-19_external_7702_swap.json",
-  "value_usdc": 3.9711,
+  "value_usdc": 3.9287,
   "detail": [
    {
     "symbol": "DEGEN",
-    "units": 9824.616746939011,
-    "usd": 3.9711,
-    "price_usd": 0.0004042,
+    "units": 9724.616746939011,
+    "usd": 3.9287,
+    "price_usd": 0.000404,
     "source": "dexscreener"
    }
   ],
   "exit": {
-   "at": "2027-01-01T03:06:47Z",
-   "epoch": 1798772807,
+   "at": "2027-01-01T04:03:39Z",
+   "epoch": 1798776219,
    "symbol": "DEGEN",
-   "units": 9824.616746939011,
+   "units": 9724.616746939011,
    "policy": "hold_long + K 2026-12-29: monitor it and take the profit when it is worth taking",
    "mark_note": "the verdict uses the router quote, not the dexscreener mark",
-   "executable": false,
-   "executable_why": "the holding sits in K's wallet 0xF007...2303; AF holds no key for it and the account carries an EIP-7702 delegation, so AF signals the exit and K (or a funded AF wallet, after the DEGEN is moved) executes it",
+   "executable": true,
+   "executable_why": "signed with K's own key from secrets_backup/wallet.key.enc, in K's wallet 0xF007...2303 (K's instruction 2026-12-29; first swap 0a5fd4e3...)",
    "state": "HOLD",
-   "exit_usdc": 3.7916,
+   "exit_usdc": 3.7512,
    "basis_usdc": 4.932814,
    "gas_usd": 0.01,
-   "net_usdc": -1.1512,
-   "net_pct": -23.34,
+   "net_usdc": -1.1916,
+   "net_pct": -24.16,
    "target_pct": 3.5,
    "break_even_usdc": 4.9428,
    "target_usdc": 5.1158
   }
  },
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1593.42,
- "value_usdc": 3.9711,
+ "eth_price_usd": 1590.99,
+ "value_usdc": 3.9691,
  "valuation": "priced",
  "open_cow_orders": {
   "ok": true,
@@ -74,8 +74,8 @@
  },
  "executor": "pod",
  "cadence_min": 360,
- "next_expected_epoch": 1798794407,
+ "next_expected_epoch": 1798797819,
  "hwm_usdc": 4.2354,
- "drawdown_pct": -6.24,
- "published": "sandbox 2027-01-01 (exit rule added)"
+ "drawdown_pct": -6.29,
+ "published": "pod 2027-01-01 (exit executor live)"
 }
