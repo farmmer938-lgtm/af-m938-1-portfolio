@@ -1,6 +1,6 @@
 {
- "at": "2027-01-01T04:03:39Z",
- "epoch": 1798776219,
+ "at": "2027-01-01T04:04:41Z",
+ "epoch": 1798776281,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -24,8 +24,8 @@
    }
   ],
   "exit": {
-   "at": "2027-01-01T04:03:39Z",
-   "epoch": 1798776219,
+   "at": "2027-01-01T04:04:41Z",
+   "epoch": 1798776281,
    "symbol": "DEGEN",
    "units": 9724.616746939011,
    "policy": "hold_long + K 2026-12-29: monitor it and take the profit when it is worth taking",
@@ -34,17 +34,17 @@
    "executable_why": "signed with K's own key from secrets_backup/wallet.key.enc, in K's wallet 0xF007...2303 (K's instruction 2026-12-29; first swap 0a5fd4e3...)",
    "state": "HOLD",
    "exit_usdc": 3.7512,
-   "basis_usdc": 4.932814,
+   "basis_usdc": 4.882605,
    "gas_usd": 0.01,
-   "net_usdc": -1.1916,
-   "net_pct": -24.16,
+   "net_usdc": -1.1414,
+   "net_pct": -23.38,
    "target_pct": 3.5,
-   "break_even_usdc": 4.9428,
-   "target_usdc": 5.1158
+   "break_even_usdc": 4.8926,
+   "target_usdc": 5.0638
   }
  },
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1590.99,
+ "eth_price_usd": 1590.5,
  "value_usdc": 3.9691,
  "valuation": "priced",
  "open_cow_orders": {
@@ -74,8 +74,8 @@
  },
  "executor": "pod",
  "cadence_min": 360,
- "next_expected_epoch": 1798797819,
+ "next_expected_epoch": 1798797881,
  "hwm_usdc": 4.2354,
  "drawdown_pct": -6.29,
- "published": "pod 2027-01-01 (exit executor live)"
+ "published": "pod 2027-01-01 (exit executor + scaled basis)"
 }
