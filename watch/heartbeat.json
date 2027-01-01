@@ -1,10 +1,10 @@
 {
- "at": "2027-01-01T04:17:34Z",
- "epoch": 1798777054,
+ "at": "2027-01-01T04:45:47Z",
+ "epoch": 1798778747,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
-  "usdc": 3.948284,
+  "usdc": 62.094865,
   "weth": 0.0,
   "eth": 1.735e-05
  },
@@ -12,8 +12,8 @@
  "positions_value_usdc": 0.0,
  "long_holds": null,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1590.25,
- "value_usdc": 3.9483,
+ "eth_price_usd": 1587.2,
+ "value_usdc": 62.0949,
  "valuation": "priced",
  "open_cow_orders": {
   "ok": true,
@@ -42,8 +42,8 @@
  },
  "executor": "pod",
  "cadence_min": 360,
- "next_expected_epoch": 1798798654,
- "hwm_usdc": 4.2354,
- "drawdown_pct": -6.78,
- "published": "pod 2027-01-01 (DEGEN exited, book is cash 3.9483 USDC)"
+ "next_expected_epoch": 1798800348,
+ "hwm_usdc": 62.0949,
+ "drawdown_pct": 0.0,
+ "published": "pod 2027-01-01 (K's 58.15 USDC deposit; majors dip policy live)"
 }
