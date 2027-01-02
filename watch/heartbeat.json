@@ -1,6 +1,6 @@
 {
- "at": "2027-01-02T14:32:05Z",
- "epoch": 1798900325,
+ "at": "2027-01-02T15:19:05Z",
+ "epoch": 1798903145,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -12,7 +12,7 @@
  "positions_value_usdc": 0.0,
  "long_holds": null,
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1511.19,
+ "eth_price_usd": 1501.54,
  "value_usdc": 62.9353,
  "valuation": "priced",
  "open_cow_orders": {
@@ -42,8 +42,15 @@
  },
  "executor": "pod",
  "cadence_min": 360,
- "next_expected_epoch": 1798921925,
+ "next_expected_epoch": 1798924746,
  "hwm_usdc": 62.9353,
  "drawdown_pct": 0.0,
- "published": "pod 2027-01-02 (ZEC closed +1.35%; book 62.94 cash; policy gate live)"
+ "published": "pod 2027-01-02 (book CLOSED by K; flat 62.9353 USDC in K's wallet; automation stopped)",
+ "book_closed": {
+  "by": "K 2027-01-02",
+  "usdc": 62.935327,
+  "positions": {},
+  "pnl_usdc": 0.840462,
+  "note": "returning the money = not trading it; the wallet is K's own"
+ }
 }
