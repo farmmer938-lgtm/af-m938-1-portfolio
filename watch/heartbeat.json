@@ -1,6 +1,6 @@
 {
- "at": "2027-01-02T10:36:53Z",
- "epoch": 1798886213,
+ "at": "2027-01-02T14:09:48Z",
+ "epoch": 1798898988,
  "wallet": "0xF007a2404B590cB8632aBd1F52F8a42BD1c42303",
  "chain": "base",
  "balances": {
@@ -19,13 +19,13 @@
     "symbol": "DEGEN",
     "units": 7.0441e-14,
     "usd": 0.0,
-    "price_usd": 0.0003904,
+    "price_usd": 0.0003956,
     "source": "dexscreener"
    }
   ]
  },
  "gas_reserve_eth": 0.0005,
- "eth_price_usd": 1524.3,
+ "eth_price_usd": 1504.28,
  "value_usdc": 0.0048,
  "valuation": "priced",
  "open_cow_orders": {
@@ -51,7 +51,7 @@
  },
  "executor": "github-actions",
  "cadence_min": 180,
- "next_expected_epoch": 1798897013,
+ "next_expected_epoch": 1798909789,
  "hwm_usdc": 62.0949,
  "drawdown_pct": -99.99
 }
